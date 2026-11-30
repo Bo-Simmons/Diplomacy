@@ -23,6 +23,8 @@ type Ruleset struct {
 
 type Board struct {
 	ID, Name                      string
+	StartYear                     int
+	OpeningPhaseKind              string
 	VictoryThreshold              int
 	Powers                        []Power
 	Features                      []Feature

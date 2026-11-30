@@ -15,6 +15,9 @@ type member struct {
 var coastSuffix = regexp.MustCompile(`^c[1-9][0-9]*$`)
 
 func (board Board) validate(ruleset Ruleset) error {
+	if board.StartYear < 1 || !slices.Contains(ruleset.PhaseKinds, board.OpeningPhaseKind) {
+		return fmt.Errorf("invalid opening phase %d %q", board.StartYear, board.OpeningPhaseKind)
+	}
 	if board.Name == "" || len(board.Powers) == 0 {
 		return fmt.Errorf("map requires a name and powers")
 	}
