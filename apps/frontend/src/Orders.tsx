@@ -44,6 +44,12 @@ export function OrderEditor({ view }: { view: OrdersView }) {
   const choices = (ids:string[]) => ids.map(id => <option key={id} value={id}>{id.replaceAll("_"," ")}</option>);
   const destinations = retreats ? (units.find(u => u.location === source)?.retreats ?? []) : view.locations;
   const open = view.game.stage === "open_for_input";
+  if (open && winter && balance === 0) {
+    return <section><h2>Seat orders</h2>
+      <p>No winter orders due. Units: {view.seat.units.length}. Supply centers: {view.seat.centers.length}.</p>
+      <p>This seat has nothing to build or disband. Movement orders resume in spring.</p>
+    </section>;
+  }
   function add() {
     const next = {source,action:orderAction,subject:needsSubject ? subject : undefined,target:needsTarget ? target : undefined};
     setLines([...lines.filter(line => line.source !== source),next]);
@@ -64,7 +70,7 @@ export function OrderEditor({ view }: { view: OrdersView }) {
   }
   return <section><h2>Seat orders</h2>
     {winter && <p>{balance > 0 ? "Build allowance: " + balance : "Required disbands: " + -balance}</p>}
-    {open && (!winter || balance !== 0) && <fieldset disabled={busy}><legend>Order entry</legend>
+    {open && <fieldset disabled={busy}><legend>Order entry</legend>
       <label>Source <select value={source} onChange={e=>{setSource(e.target.value);setTarget("");}}><option value="">Select location</option>{choices(sources)}</select></label>
       <label>Action <select value={orderAction} onChange={e=>setAction(e.target.value)}>{choices(actions)}</select></label>
       {needsSubject && <label>Supported or convoyed unit <select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">Select location</option>{choices(view.locations)}</select></label>}
