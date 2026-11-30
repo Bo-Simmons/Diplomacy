@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"diplomacy/apps/backend/internal/game"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -22,8 +23,12 @@ func (s *Server) localAdmin(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func (s *Server) gameError(w http.ResponseWriter, err error) {
+	if errors.Is(err, game.ErrPhaseConflict) {
+		http.Error(w, err.Error(), http.StatusConflict)
+		return
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
-		http.Error(w, "game or seat unavailable", http.StatusNotFound)
+		http.Error(w, "game resource unavailable", http.StatusNotFound)
 		return
 	}
 	s.logger.Error("game request failed", "error", err)

@@ -1,30 +1,23 @@
 import { useEffect, useState } from "react";
 import { Health } from "./Health";
+import { PhasePanel, type PhaseEvent } from "./PhasePanel";
+import { adminHeaders, postAdmin, read } from "./localApi";
 
-type Game = { id: number; createdAt: string; year: number; kind: string; stage: string };
+type Game = { id: number; createdAt: string; phaseNumber: number; year: number; kind: string; stage: string };
 type Seat = {
   id: number; name: string;
   units: { id: number; type: string; location: string }[];
   centers: string[];
 };
-type AdminView = { game: Game; seats: (Seat & { token: string })[]; neutralCenters: string[] };
+type AdminView = { game: Game; seats: (Seat & { token: string })[]; neutralCenters: string[]; events: PhaseEvent[] };
 type ParticipantView = { game: Game; seat: Seat };
 type Page =
   | { kind: "list"; games: Game[] }
   | { kind: "admin"; view: AdminView }
   | { kind: "seat"; view: ParticipantView };
 
-const api = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
-const adminHeaders = { "X-Local-Admin": "1" };
-
 function label(id: string) {
   return id.replaceAll("_", " ").replace(/^./, first => first.toUpperCase());
-}
-
-async function read<T>(path: string, headers: Record<string, string>, signal: AbortSignal): Promise<T> {
-  const response = await fetch(api + path, { headers, signal });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json();
 }
 
 export function App() {
@@ -62,7 +55,7 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
     setCreating(true);
     setError("");
     try {
-      const response = await fetch(api + "/admin/games", { method: "POST", headers: adminHeaders });
+      const response = await postAdmin("/admin/games");
       if (!response.ok) throw new Error(await response.text());
       const game = await response.json() as { id: number };
       window.location.assign("?game=" + game.id);
@@ -93,6 +86,8 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
       <h1>Game {page.view.game.id}</h1>
       <p className="phase">{label(page.view.game.kind)} {page.view.game.year} · {label(page.view.game.stage)}</p>
       {page.kind === "admin" ? <>
+        <PhasePanel game={page.view.game} events={page.view.events} seats={page.view.seats}
+          refresh={async () => setPage({ kind: "admin", view: await read<AdminView>("/admin/games/" + page.view.game.id, adminHeaders) })} />
         <h2>Seats</h2>
         <div className="seat-list">{page.view.seats.map(seat => <section key={seat.id}>
           <h3>{seat.name}</h3><Holdings seat={seat} />

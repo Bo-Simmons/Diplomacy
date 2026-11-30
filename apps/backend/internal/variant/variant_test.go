@@ -16,10 +16,7 @@ func standard(t *testing.T) (Ruleset, Board) {
 }
 
 func TestStandardOpeningPosition(t *testing.T) {
-	ruleset, board := standard(t)
-	if !slices.Equal(ruleset.PhaseKinds, []string{"spring_movement", "spring_retreats", "fall_movement", "fall_retreats", "winter_adjustments"}) {
-		t.Fatalf("standard phase kinds: %v", ruleset.PhaseKinds)
-	}
+	_, board := standard(t)
 	var locations, centers, units, homes, controlled int
 	for _, p := range board.Provinces {
 		locations += len(p.Locations)

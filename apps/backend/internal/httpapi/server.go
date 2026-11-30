@@ -48,6 +48,8 @@ func NewServer(config ServerConfig) *http.Server {
 	mux.HandleFunc("GET /admin/games", apiServer.localAdmin(apiServer.listGames))
 	mux.HandleFunc("POST /admin/games", apiServer.localAdmin(apiServer.createGame))
 	mux.HandleFunc("GET /admin/games/{game}", apiServer.localAdmin(apiServer.adminGame))
+	mux.HandleFunc("POST /admin/games/{game}/phases/{phase}/{action}", apiServer.localAdmin(apiServer.advancePhase))
+	mux.HandleFunc("GET /admin/games/{game}/phases/{phase}/snapshot", apiServer.localAdmin(apiServer.phaseSnapshot))
 	mux.HandleFunc("GET /games/{game}/seat", apiServer.seatGame)
 	mux.HandleFunc("GET /health", apiServer.handleHealth)
 	mux.HandleFunc("OPTIONS /", apiServer.handleOptions)

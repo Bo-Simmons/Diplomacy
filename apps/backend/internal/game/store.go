@@ -38,9 +38,7 @@ func (s *Store) Create(ctx context.Context) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO phases (game_id, number, year, kind, stage)
-		VALUES ($1, 1, $2, $3, 'open_for_input')`, gameID, s.board.StartYear, s.board.OpeningPhaseKind)
-	if err != nil {
+	if err := openPhase(ctx, tx, gameID, 1, s.board.StartYear, s.board.OpeningPhaseKind); err != nil {
 		return 0, err
 	}
 
@@ -95,7 +93,7 @@ type Summary struct {
 	PhaseNumber int       `json:"phaseNumber"`
 	Year        int       `json:"year"`
 	Kind        string    `json:"kind"`
-	Stage       string    `json:"stage"`
+	Stage       Stage     `json:"stage"`
 }
 
 const currentGame = `SELECT g.id, g.ruleset_id, g.map_id, g.created_at, p.number, p.year, p.kind, p.stage
@@ -132,6 +130,7 @@ type AdminView struct {
 	Game           Summary     `json:"game"`
 	Seats          []AdminSeat `json:"seats"`
 	NeutralCenters []string    `json:"neutralCenters"`
+	Events         []Event     `json:"events"`
 }
 
 type SeatView struct {
@@ -144,20 +143,29 @@ const seatColumns = `s.id, s.power_id, s.power_name,
 		FROM units u WHERE (u.game_id,u.seat_id) = (s.game_id,s.id)), '[]'::jsonb),
 	ARRAY(SELECT c.province_id FROM supply_centers c WHERE (c.game_id,c.controlling_seat_id) = (s.game_id,s.id) ORDER BY c.province_id)`
 
-func (s *Store) summary(ctx context.Context, id int64) (Summary, error) {
+type rowReader interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+}
+
+func summary(ctx context.Context, db rowReader, id int64) (Summary, error) {
 	var g Summary
-	err := s.db.QueryRow(ctx, currentGame+" WHERE g.id=$1", id).Scan(&g.ID, &g.Ruleset, &g.Map, &g.CreatedAt, &g.PhaseNumber, &g.Year, &g.Kind, &g.Stage)
+	err := db.QueryRow(ctx, currentGame+" WHERE g.id=$1", id).Scan(&g.ID, &g.Ruleset, &g.Map, &g.CreatedAt, &g.PhaseNumber, &g.Year, &g.Kind, &g.Stage)
 	return g, err
 }
 
 func (s *Store) Admin(ctx context.Context, id int64) (AdminView, error) {
 	var view AdminView
-	var err error
-	view.Game, err = s.summary(ctx, id)
+	// Show a board, phase and chronology from the same committed transition.
+	tx, err := s.db.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return view, err
 	}
-	rows, err := s.db.Query(ctx, "SELECT "+seatColumns+", s.dev_token::text FROM seats s WHERE s.game_id=$1 ORDER BY s.power_name", id)
+	defer tx.Rollback(ctx)
+	view.Game, err = summary(ctx, tx, id)
+	if err != nil {
+		return view, err
+	}
+	rows, err := tx.Query(ctx, "SELECT "+seatColumns+", s.dev_token::text FROM seats s WHERE s.game_id=$1 ORDER BY s.power_name", id)
 	if err != nil {
 		return view, err
 	}
@@ -169,11 +177,15 @@ func (s *Store) Admin(ctx context.Context, id int64) (AdminView, error) {
 	if err != nil {
 		return view, err
 	}
-	rows, err = s.db.Query(ctx, "SELECT province_id FROM supply_centers WHERE game_id=$1 AND controlling_seat_id IS NULL ORDER BY province_id", id)
+	rows, err = tx.Query(ctx, "SELECT province_id FROM supply_centers WHERE game_id=$1 AND controlling_seat_id IS NULL ORDER BY province_id", id)
 	if err != nil {
 		return view, err
 	}
 	view.NeutralCenters, err = pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return view, err
+	}
+	view.Events, err = readEvents(ctx, tx, id)
 	return view, err
 }
 
@@ -186,6 +198,6 @@ func (s *Store) ForSeat(ctx context.Context, gameID int64, token string) (SeatVi
 	if err != nil {
 		return view, err
 	}
-	view.Game, err = s.summary(ctx, gameID)
+	view.Game, err = summary(ctx, s.db, gameID)
 	return view, err
 }
