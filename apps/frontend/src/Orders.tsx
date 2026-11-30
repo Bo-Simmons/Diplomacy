@@ -7,6 +7,7 @@ export type OrdersView = {
   game: { id: number; phaseNumber: number; kind: string; stage: string };
   seat: { units: Unit[]; centers: string[] };
   draft: Order[] | null; submitted: Order[] | null; locations: string[]; buildSites: string[];
+  moveChoices?: Record<string, Record<string, string[]>>;
 };
 export type Report = { phaseNumber: number; orders: (Order & { power: string; outcome: string })[]; submissions: Record<string,Order[]>; adjustments?:Record<string,number> };
 const describe = (o: Order) => [o.source, o.action.replaceAll("_"," "), o.subject, o.target].filter(Boolean).join(" · ");
@@ -42,7 +43,9 @@ export function OrderEditor({ view }: { view: OrdersView }) {
   const needsTarget = ["retreat","move","support_move","convoy","move_via_convoy"].includes(orderAction);
   const needsSubject = ["support_hold","support_move","convoy"].includes(orderAction);
   const choices = (ids:string[]) => ids.map(id => <option key={id} value={id}>{id.replaceAll("_"," ")}</option>);
-  const destinations = retreats ? (units.find(u => u.location === source)?.retreats ?? []) : view.locations;
+  const movement = orderAction === "move" || orderAction === "move_via_convoy";
+  const destinations = movement ? (view.moveChoices?.[source]?.[orderAction] ?? []) :
+    retreats ? (units.find(u => u.location === source)?.retreats ?? []) : view.locations;
   const open = view.game.stage === "open_for_input";
   if (open && winter && balance === 0) {
     return <section><h2>Seat orders</h2>
@@ -72,10 +75,10 @@ export function OrderEditor({ view }: { view: OrdersView }) {
     {winter && <p>{balance > 0 ? "Build allowance: " + balance : "Required disbands: " + -balance}</p>}
     {open && <fieldset disabled={busy}><legend>Order entry</legend>
       <label>Source <select value={source} onChange={e=>{setSource(e.target.value);setTarget("");}}><option value="">Select location</option>{choices(sources)}</select></label>
-      <label>Action <select value={orderAction} onChange={e=>setAction(e.target.value)}>{choices(actions)}</select></label>
+      <label>Action <select value={orderAction} onChange={e=>{setAction(e.target.value);setTarget("");setSubject("");}}>{choices(actions)}</select></label>
       {needsSubject && <label>Supported or convoyed unit <select value={subject} onChange={e=>setSubject(e.target.value)}><option value="">Select location</option>{choices(view.locations)}</select></label>}
       {needsTarget && <label>Destination <select value={target} onChange={e=>setTarget(e.target.value)}><option value="">Select location</option>{choices(destinations)}</select></label>}
-      <button disabled={!source || (needsTarget && !target) || (needsSubject && !subject)} onClick={add}>Add or replace order</button>
+      <button disabled={!source || (needsTarget && !destinations.includes(target)) || (needsSubject && !subject)} onClick={add}>Add or replace order</button>
     </fieldset>}
     <h3>Draft</h3>{lines.length===0 ? <p>No draft orders.</p> : <ul>{lines.map(o=><li key={o.source}>{describe(o)} {open && <button disabled={busy} onClick={()=>{setLines(lines.filter(line=>line!==o));setMessage("Unsaved changes.");}}>Remove</button>}</li>)}</ul>}
     {open && <div className="order-actions"><button disabled={busy || !!source} onClick={()=>save("draft")}>Save draft</button>

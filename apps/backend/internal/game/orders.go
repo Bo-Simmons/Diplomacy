@@ -81,15 +81,24 @@ func (s *Store) validateOrders(kind string, seat Seat, lines []judge.Order) erro
 	return nil
 }
 
+func (s *Store) moveChoices(ctx context.Context, tx pgx.Tx, id int64, kind string, year int, power string) (judge.MoveChoices, error) {
+	units, err := readUnits(ctx, tx, id)
+	if err != nil {
+		return nil, err
+	}
+	return s.judge.MoveChoices(kind, year, units, power)
+}
+
 func (s *Store) SaveOrders(ctx context.Context, id int64, number int, token string, lines []judge.Order, submit bool) error {
 	return pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
 		// Authenticate and lock the phase before reading the units that may act.
 		// Resolution and order entry must never validate against different turns.
 		var kind string
 		var stage Stage
+		var year int
 		var seat Seat
-		err := tx.QueryRow(ctx, `SELECT p.kind,p.stage,s.id FROM phases p JOIN seats s USING (game_id)
-			WHERE p.game_id=$1 AND p.number=$2 AND s.dev_token::text=$3 FOR UPDATE OF p`, id, number, token).Scan(&kind, &stage, &seat.ID)
+		err := tx.QueryRow(ctx, `SELECT p.kind,p.stage,p.year,s.id FROM phases p JOIN seats s USING (game_id)
+			WHERE p.game_id=$1 AND p.number=$2 AND s.dev_token::text=$3 FOR UPDATE OF p`, id, number, token).Scan(&kind, &stage, &year, &seat.ID)
 		if err != nil {
 			return err
 		}
@@ -102,6 +111,21 @@ func (s *Store) SaveOrders(ctx context.Context, id int64, number int, token stri
 		}
 		if err = s.validateOrders(kind, seat, lines); err != nil {
 			return err
+		}
+		var choices judge.MoveChoices
+		for i, line := range lines {
+			if line.Action != "move" && line.Action != "move_via_convoy" {
+				continue
+			}
+			if choices == nil {
+				choices, err = s.moveChoices(ctx, tx, id, kind, year, seat.Power)
+				if err != nil {
+					return err
+				}
+			}
+			if !slices.Contains(choices[line.Source][line.Action], line.Target) {
+				return fmt.Errorf("%w: line %d: %s cannot %s to %s", ErrInvalidOrders, i+1, line.Source, strings.ReplaceAll(line.Action, "_", " "), line.Target)
+			}
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO order_drafts VALUES ($1,$2,$3,$4) ON CONFLICT (game_id,phase_number,seat_id)
   DO UPDATE SET orders=excluded.orders`, id, number, seat.ID, lines)

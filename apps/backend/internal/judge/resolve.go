@@ -74,33 +74,47 @@ func (b *Board) command(o Order, priority int) godip.Adjudicator {
 	return nil
 }
 
-func (b *Board) Resolve(kind string, year int, position Position, submitted map[string][]Order) (Result, error) {
+func (b *Board) newState(kind string, year int, units []Unit) (*state.State, error) {
 	phase, ok := phases[kind]
 	if !ok {
-		return Result{}, fmt.Errorf("unsupported phase kind %q", kind)
+		return nil, fmt.Errorf("unsupported phase kind %q", kind)
 	}
 	s := state.New(b.graph, classical.NewPhase(year, phase.season, phase.kind), classical.BackupRule, nil, nil)
-	active, dislodged := map[godip.Province]Unit{}, map[godip.Province]Unit{}
-	for _, u := range position.Units {
+	for _, u := range units {
 		loc := b.places[u.Location]
 		typ := godip.Army
 		if u.Type == "fleet" {
 			typ = godip.Fleet
 		}
 		if b.locations[loc.node][typ] != u.Location {
-			return Result{}, fmt.Errorf("invalid position for unit %d", u.ID)
+			return nil, fmt.Errorf("invalid position for unit %d", u.ID)
 		}
 		piece := godip.Unit{Type: typ, Nation: godip.Nation(u.Power)}
 		var err error
 		if u.Retreats != nil {
-			dislodged[loc.node] = u
 			err = s.SetDislodged(loc.node, piece)
 		} else {
-			active[loc.node] = u
 			err = s.SetUnit(loc.node, piece)
 		}
 		if err != nil {
-			return Result{}, err
+			return nil, err
+		}
+	}
+	return s, nil
+}
+
+func (b *Board) Resolve(kind string, year int, position Position, submitted map[string][]Order) (Result, error) {
+	s, err := b.newState(kind, year, position.Units)
+	if err != nil {
+		return Result{}, err
+	}
+	active, dislodged := map[godip.Province]Unit{}, map[godip.Province]Unit{}
+	for _, u := range position.Units {
+		node := b.places[u.Location].node
+		if u.Retreats != nil {
+			dislodged[node] = u
+		} else {
+			active[node] = u
 		}
 	}
 	for p, power := range position.Centers {
@@ -121,7 +135,7 @@ func (b *Board) Resolve(kind string, year int, position Position, submitted map[
 			verdict := ""
 			src := b.places[o.Source].node
 			unit := active[src]
-			if phase.kind == godip.Retreat {
+			if s.Phase().Type() == godip.Retreat {
 				unit = dislodged[src]
 			}
 			cmd := b.command(o, i)

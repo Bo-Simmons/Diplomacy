@@ -15,19 +15,23 @@ type Resolution struct {
 	Adjustments map[string]int           `json:"adjustments,omitempty"`
 }
 
-// The phase row is locked by Advance. All canonical writes, report, reveal and snapshot
-// share its transaction; a judge or storage error leaves resolving retryable.
-func (s *Store) adjudicate(ctx context.Context, tx pgx.Tx, id int64, number, year int, kind string) error {
+func readUnits(ctx context.Context, tx pgx.Tx, id int64) ([]judge.Unit, error) {
 	rows, err := tx.Query(ctx, `SELECT u.id, s.power_id, u.kind, u.location_id, u.retreat_options
  FROM units u JOIN seats s ON (s.game_id,s.id)=(u.game_id,u.seat_id) WHERE u.game_id=$1`, id)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	units, err := pgx.CollectRows(rows, pgx.RowToStructByPos[judge.Unit])
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[judge.Unit])
+}
+
+// The phase row is locked by Advance. All canonical writes, report, reveal and snapshot
+// share its transaction; a judge or storage error leaves resolving retryable.
+func (s *Store) adjudicate(ctx context.Context, tx pgx.Tx, id int64, number, year int, kind string) error {
+	units, err := readUnits(ctx, tx, id)
 	if err != nil {
 		return err
 	}
-	rows, err = tx.Query(ctx, `SELECT c.province_id,COALESCE(s.power_id,'') FROM supply_centers c
+	rows, err := tx.Query(ctx, `SELECT c.province_id,COALESCE(s.power_id,'') FROM supply_centers c
  LEFT JOIN seats s ON (s.game_id,s.id)=(c.game_id,c.controlling_seat_id) WHERE c.game_id=$1`, id)
 	if err != nil {
 		return err

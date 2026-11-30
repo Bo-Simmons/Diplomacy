@@ -178,6 +178,8 @@ Platform-side structural validation may include:
 
 Structural validation should reject malformed or mis-scoped input before adjudication.
 
+For movement orders, the platform also asks the adjudicator which destinations the unit can order on the current board. Seat forms offer those destinations, and the server checks the same choices before saving a draft or submission. Choices do not use other seats' private orders: a possible move may still bounce or lack the convoy orders it needs.
+
 ### Adjudicator Rules Validation
 
 The adjudicator owns rules legality and final resolution semantics.

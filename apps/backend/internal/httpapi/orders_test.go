@@ -49,12 +49,20 @@ func TestLockSelectsLatestSubmissionNotDraft(t *testing.T) {
 		}
 	}
 	hold := `[{"source":"l_paris_l","action":"hold"}]`
+	for _, s := range admin.Seats {
+		if s.Power == "austria" {
+			for _, mode := range []string{"draft", "submit"} {
+				post(mode, s.Token, `[{"source":"l_budapest_l","action":"move","target":"s_helgoland_bight_s"}]`, 400)
+			}
+		}
+	}
 	move := `[{"source":"l_paris_l","action":"move","target":"l_burgundy_l"}]`
 	post("submit", germany, move, 400)
 	post("submit", "bad", move, 404)
 	post("submit", france, hold, 204)
 	post("submit", france, move, 204)
 	post("draft", france, hold, 204)
+	post("submit", france, `[{"source":"l_paris_l","action":"move","target":"l_moscow_l"}]`, 400)
 	private, err := store.ForSeat(ctx, id, france)
 	if err != nil || private.Submitted[0].Action != "move" || private.Draft[0].Action != "hold" {
 		t.Fatalf("draft/submission: %v", err)

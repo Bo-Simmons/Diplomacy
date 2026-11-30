@@ -46,6 +46,22 @@ func TestSupportedAttackRetreatAndFallCapture(t *testing.T) {
 		t.Fatalf("invalid retreat: %+v", ret)
 	}
 }
+
+func TestMoveChoicesPreserveCoastsAndPotentialConvoys(t *testing.T) {
+	b := standard(t)
+	units := []Unit{piece(1, "england", "army", "l_london_l"), piece(2, "france", "fleet", "s_north_sea_s"), piece(3, "england", "fleet", "l_spain_c1")}
+	choices, err := b.MoveChoices("spring_movement", 1901, units, "england")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(choices["l_london_l"]["move_via_convoy"], "l_belgium_l") {
+		t.Fatalf("missing possible convoy: %+v", choices)
+	}
+	fleet := choices["l_spain_c1"]["move"]
+	if !slices.Contains(fleet, "l_gascony_c1") || slices.Contains(fleet, "l_marseilles_c1") || len(choices) != 2 {
+		t.Fatalf("invalid seat or coast options: %+v", choices)
+	}
+}
 func TestConvoyAndSplitCoastBuild(t *testing.T) {
 	b := standard(t)
 	start := Position{Units: []Unit{piece(1, "england", "army", "l_london_l"), piece(2, "england", "fleet", "s_north_sea_s")}, Centers: map[string]string{"l_belgium": ""}}

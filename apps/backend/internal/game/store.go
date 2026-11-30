@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"diplomacy/apps/backend/internal/judge"
@@ -19,6 +20,7 @@ type Store struct {
 	board   variant.Board
 	judge   interface {
 		Resolve(string, int, judge.Position, map[string][]judge.Order) (judge.Result, error)
+		MoveChoices(string, int, []judge.Unit, string) (judge.MoveChoices, error)
 	}
 	provinceOf map[string]string
 	locations  []string
@@ -145,13 +147,14 @@ type AdminView struct {
 }
 
 type SeatView struct {
-	Game       Summary         `json:"game"`
-	Seat       Seat            `json:"seat"`
-	Locations  []string        `json:"locations"`
-	BuildSites []string        `json:"buildSites"`
-	Draft      []judge.Order   `json:"draft"`
-	Submitted  []judge.Order   `json:"submitted"`
-	Result     json.RawMessage `json:"result,omitempty"`
+	MoveChoices judge.MoveChoices `json:"moveChoices,omitempty"`
+	Game        Summary           `json:"game"`
+	Seat        Seat              `json:"seat"`
+	Locations   []string          `json:"locations"`
+	BuildSites  []string          `json:"buildSites"`
+	Draft       []judge.Order     `json:"draft"`
+	Submitted   []judge.Order     `json:"submitted"`
+	Result      json.RawMessage   `json:"result,omitempty"`
 }
 
 const seatColumns = `s.id, s.power_id, s.power_name,
@@ -228,6 +231,12 @@ func (s *Store) ForSeat(ctx context.Context, gameID int64, token string) (SeatVi
 		return view, err
 	}
 	view.Locations = s.locations
+	if view.Game.Stage == openForInput && strings.HasSuffix(view.Game.Kind, "_movement") {
+		view.MoveChoices, err = s.moveChoices(ctx, tx, gameID, view.Game.Kind, view.Game.Year, seat.Power)
+		if err != nil {
+			return view, err
+		}
+	}
 	view.BuildSites = s.buildSites(*seat)
 	err = tx.QueryRow(ctx, `SELECT (SELECT orders FROM order_drafts WHERE (game_id,phase_number,seat_id)=($1,$2,$3)),
 	(SELECT orders FROM order_submissions WHERE (game_id,phase_number,seat_id)=($1,$2,$3) ORDER BY id DESC LIMIT 1)`,
