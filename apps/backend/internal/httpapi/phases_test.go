@@ -39,15 +39,15 @@ func TestRevealAndCloseBoundaries(t *testing.T) {
 	if _, err := db.Exec(ctx, "ALTER TABLE phase_snapshots ADD CONSTRAINT fail_freeze CHECK (false)"); err != nil {
 		t.Fatal(err)
 	}
-	advance("reveal-unchanged", 500)
+	advance("resolve", 500)
 	if view := admin(); view.Game.Stage != "resolving" || len(view.Events) != 3 {
 		t.Fatalf("partial reveal: %s, %d events", view.Game.Stage, len(view.Events))
 	}
 	if _, err := db.Exec(ctx, "ALTER TABLE phase_snapshots DROP CONSTRAINT fail_freeze"); err != nil {
 		t.Fatal(err)
 	}
-	advance("reveal-unchanged", 204)
-	advance("reveal-unchanged", 409)
+	advance("resolve", 204)
+	advance("resolve", 409)
 	view = admin()
 	if view.Game.PhaseNumber != 1 || view.Game.Stage != "resolved_revealed" {
 		t.Fatalf("reveal moved the current phase: %+v", view.Game)

@@ -51,6 +51,7 @@ func NewServer(config ServerConfig) *http.Server {
 	mux.HandleFunc("POST /admin/games/{game}/phases/{phase}/{action}", apiServer.localAdmin(apiServer.advancePhase))
 	mux.HandleFunc("GET /admin/games/{game}/phases/{phase}/snapshot", apiServer.localAdmin(apiServer.phaseSnapshot))
 	mux.HandleFunc("GET /games/{game}/seat", apiServer.seatGame)
+	mux.HandleFunc("POST /games/{game}/phases/{phase}/orders/{mode}", apiServer.saveOrders)
 	mux.HandleFunc("GET /health", apiServer.handleHealth)
 	mux.HandleFunc("OPTIONS /", apiServer.handleOptions)
 	mux.HandleFunc("OPTIONS /health", apiServer.handleOptions)

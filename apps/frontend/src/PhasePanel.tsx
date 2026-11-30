@@ -3,14 +3,14 @@ import { adminHeaders, postAdmin, read } from "./localApi";
 
 export type PhaseEvent = { id: number; phaseNumber: number; phaseKind: string; year: number; kind: string; recordedAt: string };
 type Position = {
-  units: { id: number; type: string; location: string; seatId: number }[];
+  units: { id: number; type: string; location: string; seatId: number; retreats?:string[] }[];
   centers: { province: string; seatId: number | null }[];
 };
 
 const controls: Record<string, [string, string]> = {
   open_for_input: ["lock", "Lock input"],
   input_locked: ["start-resolution", "Start resolution"],
-  resolving: ["reveal-unchanged", "Reveal unchanged board"],
+  resolving: ["resolve", "Resolve and reveal"],
   resolved_revealed: ["open-next", "Open next phase"],
 };
 
@@ -68,7 +68,7 @@ export function PhasePanel({ game, events, seats, refresh }: {
     {snapshot && <section aria-label="Board snapshot">
       <h3>Board snapshot: phase {snapshot.number}</h3>
       <div className="holdings"><div><h4>Units</h4><ul>{snapshot.position.units.map(unit =>
-        <li key={unit.id}>{names.get(unit.seatId)} {unit.type} <code>{unit.location}</code></li>)}</ul></div>
+        <li key={unit.id}>{names.get(unit.seatId)} {unit.type} <code>{unit.location}</code>{unit.retreats && " (dislodged)"}</li>)}</ul></div>
         <div><h4>Supply centers</h4><ul>{snapshot.position.centers.map(center =>
           <li key={center.province}><code>{center.province}</code>: {center.seatId === null ? "Neutral" : names.get(center.seatId)}</li>)}</ul></div>
       </div>

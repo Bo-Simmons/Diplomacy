@@ -3,9 +3,11 @@ package game
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
+	"diplomacy/apps/backend/internal/judge"
 	"diplomacy/apps/backend/internal/variant"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -15,6 +17,11 @@ type Store struct {
 	db      *pgxpool.Pool
 	ruleset variant.Ruleset
 	board   variant.Board
+	judge   interface {
+		Resolve(string, int, judge.Position, map[string][]judge.Order) (judge.Result, error)
+	}
+	provinceOf map[string]string
+	locations  []string
 }
 
 func NewStore(db *pgxpool.Pool) (*Store, error) {
@@ -22,7 +29,14 @@ func NewStore(db *pgxpool.Pool) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Store{db, ruleset, board}, nil
+	store := &Store{db: db, ruleset: ruleset, board: board, judge: judge.NewBoard(board), provinceOf: map[string]string{}}
+	for _, p := range board.Provinces {
+		for _, l := range p.Locations {
+			store.provinceOf[l.ID] = p.ID
+			store.locations = append(store.locations, l.ID)
+		}
+	}
+	return store, nil
 }
 
 func (s *Store) Create(ctx context.Context) (int64, error) {
@@ -42,12 +56,6 @@ func (s *Store) Create(ctx context.Context) (int64, error) {
 		return 0, err
 	}
 
-	provinceOf := make(map[string]string)
-	for _, p := range s.board.Provinces {
-		for _, location := range p.Locations {
-			provinceOf[location.ID] = p.ID
-		}
-	}
 	owners := make(map[string]int64)
 	batch := &pgx.Batch{}
 	for _, power := range s.board.Powers {
@@ -62,7 +70,7 @@ func (s *Store) Create(ctx context.Context) (int64, error) {
 		}
 		for _, unit := range power.StartingUnits {
 			batch.Queue(`INSERT INTO units (game_id, seat_id, kind, location_id, province_id)
-				VALUES ($1,$2,$3,$4,$5)`, gameID, seatID, unit.Type, unit.Location, provinceOf[unit.Location])
+				VALUES ($1,$2,$3,$4,$5)`, gameID, seatID, unit.Type, unit.Location, s.provinceOf[unit.Location])
 		}
 	}
 	// Neutral centers have an explicit row with a null controller.
@@ -108,9 +116,10 @@ func (s *Store) List(ctx context.Context) ([]Summary, error) {
 }
 
 type Unit struct {
-	ID       int64  `json:"id"`
-	Type     string `json:"type"`
-	Location string `json:"location"`
+	ID       int64    `json:"id"`
+	Type     string   `json:"type"`
+	Location string   `json:"location"`
+	Retreats []string `json:"retreats,omitempty"`
 }
 
 type Seat struct {
@@ -123,23 +132,30 @@ type Seat struct {
 
 type AdminSeat struct {
 	Seat
-	Token string `json:"token"`
+	Token     string `json:"token"`
+	Submitted bool   `json:"submitted"`
 }
 
 type AdminView struct {
-	Game           Summary     `json:"game"`
-	Seats          []AdminSeat `json:"seats"`
-	NeutralCenters []string    `json:"neutralCenters"`
-	Events         []Event     `json:"events"`
+	Game           Summary         `json:"game"`
+	Seats          []AdminSeat     `json:"seats"`
+	NeutralCenters []string        `json:"neutralCenters"`
+	Events         []Event         `json:"events"`
+	Result         json.RawMessage `json:"result,omitempty"`
 }
 
 type SeatView struct {
-	Game Summary `json:"game"`
-	Seat Seat    `json:"seat"`
+	Game       Summary         `json:"game"`
+	Seat       Seat            `json:"seat"`
+	Locations  []string        `json:"locations"`
+	BuildSites []string        `json:"buildSites"`
+	Draft      []judge.Order   `json:"draft"`
+	Submitted  []judge.Order   `json:"submitted"`
+	Result     json.RawMessage `json:"result,omitempty"`
 }
 
 const seatColumns = `s.id, s.power_id, s.power_name,
-	COALESCE((SELECT jsonb_agg(jsonb_build_object('id', u.id, 'type', u.kind, 'location', u.location_id) ORDER BY u.location_id)
+	COALESCE((SELECT jsonb_agg(jsonb_build_object('id', u.id, 'type', u.kind, 'location', u.location_id,'retreats',u.retreat_options) ORDER BY u.location_id)
 		FROM units u WHERE (u.game_id,u.seat_id) = (s.game_id,s.id)), '[]'::jsonb),
 	ARRAY(SELECT c.province_id FROM supply_centers c WHERE (c.game_id,c.controlling_seat_id) = (s.game_id,s.id) ORDER BY c.province_id)`
 
@@ -165,13 +181,14 @@ func (s *Store) Admin(ctx context.Context, id int64) (AdminView, error) {
 	if err != nil {
 		return view, err
 	}
-	rows, err := tx.Query(ctx, "SELECT "+seatColumns+", s.dev_token::text FROM seats s WHERE s.game_id=$1 ORDER BY s.power_name", id)
+	rows, err := tx.Query(ctx, "SELECT "+seatColumns+`, s.dev_token::text, EXISTS(SELECT 1 FROM order_submissions o
+	WHERE (o.game_id,o.phase_number,o.seat_id)=(s.game_id,$2,s.id)) FROM seats s WHERE s.game_id=$1 ORDER BY s.power_name`, id, view.Game.PhaseNumber)
 	if err != nil {
 		return view, err
 	}
 	view.Seats, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (AdminSeat, error) {
 		var seat AdminSeat
-		err := row.Scan(&seat.ID, &seat.Power, &seat.Name, &seat.Units, &seat.Centers, &seat.Token)
+		err := row.Scan(&seat.ID, &seat.Power, &seat.Name, &seat.Units, &seat.Centers, &seat.Token, &seat.Submitted)
 		return seat, err
 	})
 	if err != nil {
@@ -186,18 +203,37 @@ func (s *Store) Admin(ctx context.Context, id int64) (AdminView, error) {
 		return view, err
 	}
 	view.Events, err = readEvents(ctx, tx, id)
+	if err == nil {
+		view.Result, err = latestResult(ctx, tx, id)
+	}
 	return view, err
 }
 
 func (s *Store) ForSeat(ctx context.Context, gameID int64, token string) (SeatView, error) {
 	var view SeatView
+	tx, err := s.db.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return view, err
+	}
+	defer tx.Rollback(ctx)
 	seat := &view.Seat
 	// Resolve the grant inside the requested game before returning any participant data.
-	err := s.db.QueryRow(ctx, "SELECT "+seatColumns+" FROM seats s WHERE s.game_id=$1 AND s.dev_token::text=$2", gameID, token).
+	err = tx.QueryRow(ctx, "SELECT "+seatColumns+" FROM seats s WHERE s.game_id=$1 AND s.dev_token::text=$2", gameID, token).
 		Scan(&seat.ID, &seat.Power, &seat.Name, &seat.Units, &seat.Centers)
 	if err != nil {
 		return view, err
 	}
-	view.Game, err = summary(ctx, s.db, gameID)
+	view.Game, err = summary(ctx, tx, gameID)
+	if err != nil {
+		return view, err
+	}
+	view.Locations = s.locations
+	view.BuildSites = s.buildSites(*seat)
+	err = tx.QueryRow(ctx, `SELECT (SELECT orders FROM order_drafts WHERE (game_id,phase_number,seat_id)=($1,$2,$3)),
+	(SELECT orders FROM order_submissions WHERE (game_id,phase_number,seat_id)=($1,$2,$3) ORDER BY id DESC LIMIT 1)`,
+		gameID, view.Game.PhaseNumber, seat.ID).Scan(&view.Draft, &view.Submitted)
+	if err == nil {
+		view.Result, err = latestResult(ctx, tx, gameID)
+	}
 	return view, err
 }

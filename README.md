@@ -36,9 +36,9 @@ The operator surface trusts the local machine. Compose publishes the frontend, b
 
 ### Exercise The Phase Lifecycle
 
-In a local operator game, choose **Lock input**, **Start resolution**, then **Reveal unchanged board**. The revealed phase stays current. Under **Phase history**, inspect its snapshot to see the units and supply-center control frozen at reveal. **Open next phase** closes that phase and opens its successor. Only the operator has these controls.
+Open a seat from the operator game, choose a source and action, then **Add or replace order**. **Save draft** keeps the list private; **Submit orders** replaces that seat's effective submission. Later draft edits do not change the submission. Try France's Paris army moving to Burgundy in a fresh game.
 
-This is a lifecycle test, not adjudication: there are no submitted orders or board changes yet. With no retreats required, the standard cycle goes from spring movement to fall movement to winter adjustments, then spring movement of the next year. Existing Phase 2 games keep their opening position and seat links.
+Refresh the operator view for submission status. Choose **Lock input**, **Start resolution**, then **Resolve and reveal**. Refresh the seat to see finalized orders and outcomes. Inspect the frozen position under **Phase history**; **Open next phase** closes the revealed phase. Missing movement orders default to holds; omitted retreats disband, unused builds are waived, and missing required disbands are adjudicated automatically. Retreat phases open only when required. Phase 4a uses forms; the graphical board is deferred to 4b.
 
 With Go installed, run `go test ./...` from `apps/backend`. To include PostgreSQL opening-position, access, and phase lifecycle tests, set `TEST_DATABASE_URL` to the local development database URL first. Each test creates and removes its own schema.
 
