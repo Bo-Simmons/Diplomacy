@@ -14,6 +14,31 @@ body {
   min-height: 100vh;
 }
 
+* { box-sizing: border-box; }
+.workspace { max-width: 980px; margin: auto; padding: 0 24px 40px; }
+.workspace header, .section-title, .games li {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.workspace header { padding: 18px 0; border-bottom: 1px solid #cad3da; margin-bottom: 32px; }
+.workspace header strong { font: bold 1.55rem Georgia, serif; color: #213d32; }
+.workspace header span, .phase, .games time { color: #4d6059; }
+.workspace nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 16px; }
+.workspace a { color: #1b5a51; text-underline-offset: 3px; }
+.workspace h1 { font-size: 2rem; margin: 0; }
+.workspace h2 { margin: 24px 0 8px; }
+.workspace h3, .workspace h4 { margin: 0; }
+.section-title { justify-content: space-between; margin-bottom: 24px; }
+.workspace button { background: #215b48; color: white; padding: 8px 14px; border: 0; border-radius: 4px; cursor: pointer; }
+.workspace button:disabled { opacity: .65; }
+.games { padding: 0; }
+.games li, .seat-list section { padding: 16px 0; border-top: 1px solid #cad3da; }
+.games time { margin-left: auto; }
+.workspace .phase { margin: 6px 0 24px; }
+.holdings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin: 10px 0; }
+.holdings ul { list-style: none; padding: 0; margin: 4px 0; }
+.workspace code { overflow-wrap: anywhere; }
+.workspace [role=alert] { color: #982e2e; }
+
 button,
 input,
 textarea,

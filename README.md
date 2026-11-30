@@ -28,7 +28,13 @@ Then open:
 - Backend health: http://localhost:8080/health
 - PostgreSQL: `localhost:5432`, database `diplomacy`, user `diplomacy`, password `diplomacy`
 
-The frontend calls the backend health endpoint and displays backend, database, and migration status.
+If another process uses port 5432, set `POSTGRES_PORT=15432` in the repository's local `.env` and use that host port for direct database connections.
+
+Choose **Create standard game** to persist a new opening position. Select a game to inspect its current phase, seven seats, units, and supply-center control. Each seat link opens a separate participant view with that seat's holdings. Use **System status** to check backend, database, and migration health.
+
+The operator surface trusts the local machine. Compose publishes the frontend, backend, and database on loopback. Seat links carry a local access token in the URL fragment; the participant page sends it to the seat endpoint as a bearer credential. An ordinary Compose restart preserves games and their links.
+
+With Go installed, run `go test ./...` from `apps/backend`. To include the PostgreSQL opening-position and access tests, set `TEST_DATABASE_URL` to the local development database URL first. The test creates and removes its own schema.
 
 ### Inspect The Standard Map
 

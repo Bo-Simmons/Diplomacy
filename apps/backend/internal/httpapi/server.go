@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"diplomacy/apps/backend/internal/database"
+	"diplomacy/apps/backend/internal/game"
 	"diplomacy/apps/backend/internal/migrations"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -15,6 +16,7 @@ import (
 const serviceName = "diplomacy-platform-api"
 
 type ServerConfig struct {
+	Games           *game.Store
 	HTTPAddr        string
 	FrontendOrigin  string
 	DatabasePool    *pgxpool.Pool
@@ -23,6 +25,7 @@ type ServerConfig struct {
 }
 
 type Server struct {
+	games           *game.Store
 	frontendOrigin  string
 	databasePool    *pgxpool.Pool
 	migrationResult migrations.Result
@@ -32,6 +35,7 @@ type Server struct {
 
 func NewServer(config ServerConfig) *http.Server {
 	apiServer := &Server{
+		games:           config.Games,
 		frontendOrigin:  config.FrontendOrigin,
 		databasePool:    config.DatabasePool,
 		migrationResult: config.MigrationResult,
@@ -40,7 +44,11 @@ func NewServer(config ServerConfig) *http.Server {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", apiServer.handleIndex)
+	mux.HandleFunc("GET /{$}", apiServer.handleIndex)
+	mux.HandleFunc("GET /admin/games", apiServer.localAdmin(apiServer.listGames))
+	mux.HandleFunc("POST /admin/games", apiServer.localAdmin(apiServer.createGame))
+	mux.HandleFunc("GET /admin/games/{game}", apiServer.localAdmin(apiServer.adminGame))
+	mux.HandleFunc("GET /games/{game}/seat", apiServer.seatGame)
 	mux.HandleFunc("GET /health", apiServer.handleHealth)
 	mux.HandleFunc("OPTIONS /", apiServer.handleOptions)
 	mux.HandleFunc("OPTIONS /health", apiServer.handleOptions)
@@ -111,8 +119,8 @@ func (server *Server) withCORS(next http.Handler) http.Handler {
 			responseWriter.Header().Set("Vary", "Origin")
 		}
 
-		responseWriter.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		responseWriter.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		responseWriter.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		responseWriter.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Local-Admin")
 
 		next.ServeHTTP(responseWriter, request)
 	})

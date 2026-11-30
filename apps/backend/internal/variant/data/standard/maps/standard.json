@@ -2,6 +2,8 @@
   "id": "standard",
   "name": "Standard Diplomacy",
   "victoryThreshold": 18,
+  "startYear": 1901,
+  "openingPhaseKind": "spring_movement",
   "powers": [
     {
       "id": "austria", "name": "Austria",

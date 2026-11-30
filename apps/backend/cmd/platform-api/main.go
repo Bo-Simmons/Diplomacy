@@ -12,6 +12,7 @@ import (
 
 	"diplomacy/apps/backend/internal/config"
 	"diplomacy/apps/backend/internal/database"
+	"diplomacy/apps/backend/internal/game"
 	"diplomacy/apps/backend/internal/httpapi"
 	"diplomacy/apps/backend/internal/migrations"
 )
@@ -41,7 +42,13 @@ func main() {
 		os.Exit(1)
 	}
 
+	games, err := game.NewStore(databasePool)
+	if err != nil {
+		logger.Error("failed to load game setup", "error", err)
+		os.Exit(1)
+	}
 	server := httpapi.NewServer(httpapi.ServerConfig{
+		Games:           games,
 		HTTPAddr:        applicationConfig.HTTPAddr,
 		FrontendOrigin:  applicationConfig.FrontendOrigin,
 		DatabasePool:    databasePool,

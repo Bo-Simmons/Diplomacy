@@ -1,118 +1,115 @@
 import { useEffect, useState } from "react";
+import { Health } from "./Health";
 
-type HealthResponse = {
-  service: string;
-  status: string;
-  version: string;
-  database: {
-    status: string;
-    serverTime?: string;
-  };
-  migrations: {
-    knownCount: number;
-    appliedDuringBoot: number;
-    alreadyAppliedCount: number;
-    latestVersion?: string;
-  };
-  startedAt: string;
+type Game = { id: number; createdAt: string; year: number; kind: string; stage: string };
+type Seat = {
+  id: number; name: string;
+  units: { id: number; type: string; location: string }[];
+  centers: string[];
 };
+type AdminView = { game: Game; seats: (Seat & { token: string })[]; neutralCenters: string[] };
+type ParticipantView = { game: Game; seat: Seat };
+type Page =
+  | { kind: "list"; games: Game[] }
+  | { kind: "admin"; view: AdminView }
+  | { kind: "seat"; view: ParticipantView };
 
-type LoadState =
-  | { status: "loading" }
-  | { status: "ready"; health: HealthResponse }
-  | { status: "error"; message: string };
+const api = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
+const adminHeaders = { "X-Local-Admin": "1" };
 
-const apiBaseURL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8080";
-
-export function App() {
-  const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
-
-  useEffect(() => {
-    let shouldIgnoreResponse = false;
-
-    async function loadBackendHealth() {
-      try {
-        const response = await fetch(`${apiBaseURL}/health`);
-        if (!response.ok) {
-          throw new Error(`Backend returned ${response.status}`);
-        }
-
-        const health = (await response.json()) as HealthResponse;
-        if (!shouldIgnoreResponse) {
-          setLoadState({ status: "ready", health });
-        }
-      } catch (error) {
-        if (!shouldIgnoreResponse) {
-          const message = error instanceof Error ? error.message : "Unknown backend error";
-          setLoadState({ status: "error", message });
-        }
-      }
-    }
-
-    void loadBackendHealth();
-
-    return () => {
-      shouldIgnoreResponse = true;
-    };
-  }, []);
-
-  return (
-    <main className="page-shell">
-      <section className="status-panel">
-        <p className="eyebrow">Platform MVP</p>
-        <h1>Local scaffold</h1>
-        <p className="summary">
-          Phase 0 proves that the frontend, backend, and PostgreSQL can run together locally before
-          gameplay features are added.
-        </p>
-
-        <BackendStatus loadState={loadState} />
-      </section>
-    </main>
-  );
+function label(id: string) {
+  return id.replaceAll("_", " ").replace(/^./, first => first.toUpperCase());
 }
 
-function BackendStatus({ loadState }: { loadState: LoadState }) {
-  if (loadState.status === "loading") {
-    return <p className="status-message">Checking backend health...</p>;
+async function read<T>(path: string, headers: Record<string, string>, signal: AbortSignal): Promise<T> {
+  const response = await fetch(api + path, { headers, signal });
+  if (!response.ok) throw new Error(await response.text());
+  return response.json();
+}
+
+export function App() {
+  const query = new URLSearchParams(window.location.search);
+  if (query.has("status")) return <Health />;
+  return <Workspace gameID={query.get("game")} participant={query.has("seat")} />;
+}
+
+function Workspace({ gameID, participant }: { gameID: string | null; participant: boolean }) {
+  const [page, setPage] = useState<Page>();
+  const [error, setError] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    async function load() {
+      if (participant) {
+        const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+        if (!token || !gameID) throw new Error("This seat link is incomplete.");
+        const view = await read<ParticipantView>("/games/" + encodeURIComponent(gameID) + "/seat", { Authorization: "Bearer " + token }, signal);
+        setPage({ kind: "seat", view });
+      } else if (gameID) {
+        const view = await read<AdminView>("/admin/games/" + encodeURIComponent(gameID), adminHeaders, signal);
+        setPage({ kind: "admin", view });
+      } else {
+        setPage({ kind: "list", games: await read<Game[]>("/admin/games", adminHeaders, signal) });
+      }
+    }
+    load().catch(reason => { if (!signal.aborted) setError(String(reason.message ?? reason)); });
+    return () => controller.abort();
+  }, [gameID, participant]);
+
+  async function createGame() {
+    setCreating(true);
+    setError("");
+    try {
+      const response = await fetch(api + "/admin/games", { method: "POST", headers: adminHeaders });
+      if (!response.ok) throw new Error(await response.text());
+      const game = await response.json() as { id: number };
+      window.location.assign("?game=" + game.id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not create game.");
+      setCreating(false);
+    }
   }
 
-  if (loadState.status === "error") {
-    return (
-      <div className="status-card status-card-error">
-        <h2>Backend unavailable</h2>
-        <p>{loadState.message}</p>
+  return <main className="workspace">
+    <header><strong>Diplomacy</strong><span>{participant ? "Seat view" : "Local operator"}</span>
+      {!participant && <nav><a href="/">Games</a><a href="?status">System status</a></nav>}
+    </header>
+    {error && <p role="alert">{error}</p>}
+    {!page && !error && <p role="status">Loading...</p>}
+    {page?.kind === "list" && <>
+      <div className="section-title"><h1>Local games</h1>
+        <button disabled={creating} onClick={createGame}>{creating ? "Creating..." : "Create standard game"}</button>
       </div>
-    );
-  }
+      {page.games.length === 0 ? <p>No local games yet.</p> :
+        <ul className="games">{page.games.map(game => <li key={game.id}>
+          <a href={"?game=" + game.id}>Game {game.id}</a>
+          <span>{label(game.kind)} {game.year}</span>
+          <time dateTime={game.createdAt}>{new Date(game.createdAt).toLocaleString()}</time>
+        </li>)}</ul>}
+    </>}
+    {page && page.kind !== "list" && <>
+      <h1>Game {page.view.game.id}</h1>
+      <p className="phase">{label(page.view.game.kind)} {page.view.game.year} · {label(page.view.game.stage)}</p>
+      {page.kind === "admin" ? <>
+        <h2>Seats</h2>
+        <div className="seat-list">{page.view.seats.map(seat => <section key={seat.id}>
+          <h3>{seat.name}</h3><Holdings seat={seat} />
+          <a href={"?game=" + page.view.game.id + "&seat#token=" + encodeURIComponent(seat.token)} target="_blank" rel="noreferrer">Open {seat.name} seat</a>
+        </section>)}</div>
+        <h2>Neutral centers</h2><Identifiers values={page.view.neutralCenters} />
+      </> : <section><h2>{page.view.seat.name}</h2><Holdings seat={page.view.seat} /></section>}
+    </>}
+  </main>;
+}
 
-  const { health } = loadState;
+function Identifiers({ values }: { values: string[] }) {
+  return <ul>{values.map(value => <li key={value}><code>{value}</code></li>)}</ul>;
+}
 
-  return (
-    <div className="status-card">
-      <h2>Backend connected</h2>
-      <dl>
-        <div>
-          <dt>Service</dt>
-          <dd>{health.service}</dd>
-        </div>
-        <div>
-          <dt>API status</dt>
-          <dd>{health.status}</dd>
-        </div>
-        <div>
-          <dt>Database</dt>
-          <dd>{health.database.status}</dd>
-        </div>
-        <div>
-          <dt>Latest migration</dt>
-          <dd>{health.migrations.latestVersion ?? "none"}</dd>
-        </div>
-        <div>
-          <dt>Known migrations</dt>
-          <dd>{health.migrations.knownCount}</dd>
-        </div>
-      </dl>
-    </div>
-  );
+function Holdings({ seat }: { seat: Seat }) {
+  return <div className="holdings"><div><h4>Units</h4>
+    <ul>{seat.units.map(unit => <li key={unit.id}>{label(unit.type)} <code>{unit.location}</code></li>)}</ul>
+  </div><div><h4>Controlled centers</h4><Identifiers values={seat.centers} /></div></div>;
 }
