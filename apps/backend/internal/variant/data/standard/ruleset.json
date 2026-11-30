@@ -1,0 +1,7 @@
+{
+  "id": "standard",
+  "name": "Standard Diplomacy",
+  "maps": ["standard"],
+  "unitTypes": ["army", "fleet"],
+  "phaseKinds": ["spring_movement", "spring_retreats", "fall_movement", "fall_retreats", "winter_adjustments"]
+}
