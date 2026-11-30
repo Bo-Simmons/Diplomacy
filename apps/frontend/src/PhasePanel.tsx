@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { adminHeaders, api, read } from "./localApi";
+import { adminHeaders, postAdmin, read } from "./localApi";
 
 export type PhaseEvent = { id: number; phaseNumber: number; phaseKind: string; year: number; kind: string; recordedAt: string };
 type Position = {
@@ -31,9 +31,9 @@ export function PhasePanel({ game, events, seats, refresh }: {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(path + game.phaseNumber + "/" + action, { method: "POST", headers: adminHeaders });
+      const response = await postAdmin(path + game.phaseNumber + "/" + action);
       if (response.status === 409) await refresh();
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) throw new Error((await response.text()).trim() || `Phase update failed (HTTP ${response.status}).`);
       await refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not update the phase.");

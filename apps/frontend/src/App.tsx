@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Health } from "./Health";
 import { PhasePanel, type PhaseEvent } from "./PhasePanel";
-import { adminHeaders, api, read } from "./localApi";
+import { adminHeaders, postAdmin, read } from "./localApi";
 
 type Game = { id: number; createdAt: string; phaseNumber: number; year: number; kind: string; stage: string };
 type Seat = {
@@ -55,7 +55,7 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
     setCreating(true);
     setError("");
     try {
-      const response = await fetch(api + "/admin/games", { method: "POST", headers: adminHeaders });
+      const response = await postAdmin("/admin/games");
       if (!response.ok) throw new Error(await response.text());
       const game = await response.json() as { id: number };
       window.location.assign("?game=" + game.id);
