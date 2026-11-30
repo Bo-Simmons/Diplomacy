@@ -32,7 +32,7 @@ func freezePosition(ctx context.Context, tx pgx.Tx, gameID int64, number int) er
 	_, err := tx.Exec(ctx, `INSERT INTO phase_snapshots (game_id, phase_number, position)
 		SELECT $1, $2, jsonb_build_object(
 			'units', COALESCE((SELECT jsonb_agg(jsonb_build_object(
-				'id', id, 'seatId', seat_id, 'type', kind, 'location', location_id) ORDER BY id)
+				'id', id, 'seatId', seat_id, 'type', kind, 'location', location_id,'retreats',retreat_options) ORDER BY id)
 				FROM units WHERE game_id=$1), '[]'::jsonb),
 			'centers', COALESCE((SELECT jsonb_agg(jsonb_build_object(
 				'province', province_id, 'seatId', controlling_seat_id) ORDER BY province_id)

@@ -50,11 +50,12 @@ The recommended platform MVP build sequence is:
 2. Phase 1: ruleset/map loading and reference data
 3. Phase 2: game creation, seats, and current-state shell
 4. Phase 3: phase lifecycle, snapshots, and event history
-5. Phase 4: orders and adjudication boundary integration
-6. Phase 5: local admin/testing workflow and seat-scoped views
-7. Phase 6: press
-8. Phase 7: structured diplomacy layer
-9. Phase 8: MVP-C hardening / AI-pluggable platform surface
+5. Phase 4a: orders and adjudication boundary integration
+6. Phase 4b: graphical board UI (after 4a)
+7. Phase 5: local admin/testing workflow and seat-scoped views
+8. Phase 6: press
+9. Phase 7: structured diplomacy layer
+10. Phase 8: MVP-C hardening / AI-pluggable platform surface
 
 Phases 0 through 6 build the playable local platform foundation. Phase 7 adds the structured diplomacy layer. Phase 8 hardens the platform-facing contracts and operational shape for future AI-seat integration without implementing the AI subsystem.
 
@@ -201,7 +202,7 @@ Implement the platform-owned phase lifecycle and the three distinct state/histor
 
 This phase should implement platform phase orchestration without building a generic workflow engine or scripting system.
 
-## Phase 4: Orders And Adjudication Boundary Integration
+## Phase 4a: Orders And Adjudication Boundary Integration
 
 ### Goal
 
@@ -237,6 +238,10 @@ Allow seats to draft, revise, submit, lock, and resolve orders through the expli
 ### Dependencies/Notes
 
 The adjudicator must not receive messages, users, sessions, admin/testing access data, UI state, read models, non-final drafts, or product metadata that is not rules-relevant.
+
+## Phase 4b: Graphical Board UI
+
+After 4a, show the standard board, units, and supply-center control graphically. Let seats draft orders from the board and inspect resolved positions using the same seat-scoped contracts as the 4a forms. Map interactions do not decide order legality, reveal other seats' drafts, or change adjudication. Graphical board work is deferred until 4a is complete.
 
 ## Phase 5: Local Admin/Testing Workflow And Seat-Scoped Views
 

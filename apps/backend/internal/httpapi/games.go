@@ -1,12 +1,15 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
 
 	"diplomacy/apps/backend/internal/game"
+	"diplomacy/apps/backend/internal/judge"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -23,6 +26,10 @@ func (s *Server) localAdmin(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func (s *Server) gameError(w http.ResponseWriter, err error) {
+	if errors.Is(err, game.ErrInvalidOrders) {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 	if errors.Is(err, game.ErrPhaseConflict) {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
@@ -93,4 +100,33 @@ func (s *Server) seatGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, view)
+}
+
+func (s *Server) saveOrders(w http.ResponseWriter, r *http.Request) {
+	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok || token == "" {
+		http.Error(w, "seat access required", http.StatusUnauthorized)
+		return
+	}
+	id, number, ok := phaseIDs(w, r)
+	if !ok {
+		return
+	}
+	mode := r.PathValue("mode")
+	if mode != "draft" && mode != "submit" {
+		http.NotFound(w, r)
+		return
+	}
+	var lines []judge.Order
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&lines); err != nil || dec.Decode(new(any)) != io.EOF {
+		http.Error(w, "invalid order list", http.StatusBadRequest)
+		return
+	}
+	if err := s.games.SaveOrders(r.Context(), id, number, token, lines, mode == "submit"); err != nil {
+		s.gameError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }

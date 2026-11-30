@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { Health } from "./Health";
+import { OrderEditor, RevealedOrders, type OrdersView, type Report } from "./Orders";
 import { PhasePanel, type PhaseEvent } from "./PhasePanel";
 import { adminHeaders, postAdmin, read } from "./localApi";
 
 type Game = { id: number; createdAt: string; phaseNumber: number; year: number; kind: string; stage: string };
 type Seat = {
   id: number; name: string;
-  units: { id: number; type: string; location: string }[];
+  units: { id: number; type: string; location: string; retreats?: string[] }[];
   centers: string[];
 };
-type AdminView = { game: Game; seats: (Seat & { token: string })[]; neutralCenters: string[]; events: PhaseEvent[] };
-type ParticipantView = { game: Game; seat: Seat };
+type AdminView = { game: Game; seats: (Seat & { token: string; submitted: boolean })[]; neutralCenters: string[]; events: PhaseEvent[]; result?:Report };
+type ParticipantView = OrdersView & { game: Game; seat: Seat; result?:Report };
 type Page =
   | { kind: "list"; games: Game[] }
   | { kind: "admin"; view: AdminView }
@@ -90,11 +91,12 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
           refresh={async () => setPage({ kind: "admin", view: await read<AdminView>("/admin/games/" + page.view.game.id, adminHeaders) })} />
         <h2>Seats</h2>
         <div className="seat-list">{page.view.seats.map(seat => <section key={seat.id}>
-          <h3>{seat.name}</h3><Holdings seat={seat} />
+          <h3>{seat.name}</h3><p>{seat.submitted ? "Orders submitted" : "Not submitted"}</p><Holdings seat={seat} />
           <a href={"?game=" + page.view.game.id + "&seat#token=" + encodeURIComponent(seat.token)} target="_blank" rel="noreferrer">Open {seat.name} seat</a>
         </section>)}</div>
         <h2>Neutral centers</h2><Identifiers values={page.view.neutralCenters} />
-      </> : <section><h2>{page.view.seat.name}</h2><Holdings seat={page.view.seat} /></section>}
+      </> : <section><h2>{page.view.seat.name}</h2><OrderEditor view={page.view} /><Holdings seat={page.view.seat} /></section>}
+      <RevealedOrders report={page.view.result} />
     </>}
   </main>;
 }
@@ -105,6 +107,6 @@ function Identifiers({ values }: { values: string[] }) {
 
 function Holdings({ seat }: { seat: Seat }) {
   return <div className="holdings"><div><h4>Units</h4>
-    <ul>{seat.units.map(unit => <li key={unit.id}>{label(unit.type)} <code>{unit.location}</code></li>)}</ul>
+    <ul>{seat.units.map(unit => <li key={unit.id}>{label(unit.type)} <code>{unit.location}</code>{unit.retreats && " (dislodged)"}</li>)}</ul>
   </div><div><h4>Controlled centers</h4><Identifiers values={seat.centers} /></div></div>;
 }

@@ -26,7 +26,7 @@ var stageTransitions = map[Stage]struct {
 }{
 	openForInput:     {"lock", inputLocked},
 	inputLocked:      {"start-resolution", resolving},
-	resolving:        {"reveal-unchanged", resolvedRevealed},
+	resolving:        {"resolve", resolvedRevealed},
 	resolvedRevealed: {"open-next", closed},
 }
 
@@ -69,7 +69,9 @@ func (s *Store) Advance(ctx context.Context, gameID int64, number int, action st
 		}
 		switch transition.next {
 		case resolvedRevealed:
-			// Phase 3 has no submissions or judge. The local operator checkpoints the unchanged board.
+			if err := s.adjudicate(ctx, tx, gameID, number, year, kind); err != nil {
+				return err
+			}
 			return freezePosition(ctx, tx, gameID, number)
 		case closed:
 			nextKind, nextYear, err := s.ruleset.NextPhase(kind, year, retreatsRequired)
