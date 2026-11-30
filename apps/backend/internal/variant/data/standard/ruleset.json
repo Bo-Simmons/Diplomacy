@@ -3,5 +3,11 @@
   "name": "Standard Diplomacy",
   "maps": ["standard"],
   "unitTypes": ["army", "fleet"],
-  "phaseKinds": ["spring_movement", "spring_retreats", "fall_movement", "fall_retreats", "winter_adjustments"]
+  "phaseCycle": [
+    {"kind": "spring_movement"},
+    {"kind": "spring_retreats", "requiresRetreats": true},
+    {"kind": "fall_movement"},
+    {"kind": "fall_retreats", "requiresRetreats": true},
+    {"kind": "winter_adjustments"}
+  ]
 }

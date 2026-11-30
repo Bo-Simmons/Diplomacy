@@ -17,8 +17,9 @@ var definitions embed.FS
 var canonicalID = regexp.MustCompile(`^[a-z][a-z0-9]*(_[a-z0-9]+)*$`)
 
 type Ruleset struct {
-	ID, Name                    string
-	Maps, UnitTypes, PhaseKinds []string
+	ID, Name        string
+	Maps, UnitTypes []string
+	PhaseCycle      []CycleStep
 }
 
 type Board struct {
@@ -76,10 +77,10 @@ func Load(rulesetID, mapID string) (Ruleset, Board, error) {
 	if ruleset.ID != rulesetID || ruleset.Name == "" {
 		return Ruleset{}, Board{}, fmt.Errorf("invalid identity in ruleset %q", rulesetID)
 	}
-	for _, vocabulary := range [][]string{ruleset.Maps, ruleset.UnitTypes, ruleset.PhaseKinds} {
+	for _, vocabulary := range [][]string{ruleset.Maps, ruleset.UnitTypes} {
 		seen := make(map[string]bool)
 		if len(vocabulary) == 0 {
-			return Ruleset{}, Board{}, fmt.Errorf("ruleset %q requires maps, unit types and phase kinds", rulesetID)
+			return Ruleset{}, Board{}, fmt.Errorf("ruleset %q requires maps and unit types", rulesetID)
 		}
 		for _, id := range vocabulary {
 			if !canonicalID.MatchString(id) || seen[id] {
@@ -87,6 +88,9 @@ func Load(rulesetID, mapID string) (Ruleset, Board, error) {
 			}
 			seen[id] = true
 		}
+	}
+	if err := ruleset.validateCycle(); err != nil {
+		return Ruleset{}, Board{}, err
 	}
 	if !slices.Contains(ruleset.Maps, mapID) {
 		return Ruleset{}, Board{}, fmt.Errorf("ruleset %q has no map %q", rulesetID, mapID)

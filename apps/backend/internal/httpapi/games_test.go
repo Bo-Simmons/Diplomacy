@@ -19,8 +19,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+type testRequest func(method, path, token string, admin bool, want int, out any)
+
 // Each run owns a schema so local operator games survive the integration test.
-func TestLocalGameOpening(t *testing.T) {
+func newGameTest(t *testing.T) (*pgxpool.Pool, testRequest) {
+	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration checks")
@@ -30,16 +33,16 @@ func TestLocalGameOpening(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer control.Close()
+	t.Cleanup(control.Close)
 	schema := fmt.Sprintf("opening_test_%d", time.Now().UnixNano())
 	if _, err := control.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
 		t.Fatal(err)
 	}
-	defer func() {
+	t.Cleanup(func() {
 		if _, err := control.Exec(ctx, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
 			t.Error(err)
 		}
-	}()
+	})
 	config, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		t.Fatal(err)
@@ -49,7 +52,7 @@ func TestLocalGameOpening(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	t.Cleanup(db.Close)
 	if _, err := migrations.Apply(ctx, db); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +83,11 @@ func TestLocalGameOpening(t *testing.T) {
 			}
 		}
 	}
+	return db, request
+}
+
+func TestLocalGameOpening(t *testing.T) {
+	db, request := newGameTest(t)
 	create := func() string {
 		var result struct{ ID int64 }
 		request("POST", "/admin/games", "", true, http.StatusCreated, &result)
@@ -135,7 +143,7 @@ func TestLocalGameOpening(t *testing.T) {
 	request("GET", "/admin/games/"+first, token, true, 403, nil)
 
 	// Fail halfway through a new setup. Previously committed games must be the only visible ones.
-	if _, err := db.Exec(ctx, "ALTER TABLE seats ADD CONSTRAINT fail_new_setup CHECK (power_id <> 'turkey') NOT VALID"); err != nil {
+	if _, err := db.Exec(context.Background(), "ALTER TABLE seats ADD CONSTRAINT fail_new_setup CHECK (power_id <> 'turkey') NOT VALID"); err != nil {
 		t.Fatal(err)
 	}
 	request("POST", "/admin/games", "", true, 500, nil)

@@ -34,7 +34,13 @@ Choose **Create standard game** to persist a new opening position. Select a game
 
 The operator surface trusts the local machine. Compose publishes the frontend, backend, and database on loopback. Seat links carry a local access token in the URL fragment; the participant page sends it to the seat endpoint as a bearer credential. An ordinary Compose restart preserves games and their links.
 
-With Go installed, run `go test ./...` from `apps/backend`. To include the PostgreSQL opening-position and access tests, set `TEST_DATABASE_URL` to the local development database URL first. The test creates and removes its own schema.
+### Exercise The Phase Lifecycle
+
+In a local operator game, choose **Lock input**, **Start resolution**, then **Reveal unchanged board**. The revealed phase stays current. Under **Phase history**, inspect its snapshot to see the units and supply-center control frozen at reveal. **Open next phase** closes that phase and opens its successor. Only the operator has these controls.
+
+This is a lifecycle test, not adjudication: there are no submitted orders or board changes yet. With no retreats required, the standard cycle goes from spring movement to fall movement to winter adjustments, then spring movement of the next year. Existing Phase 2 games keep their opening position and seat links.
+
+With Go installed, run `go test ./...` from `apps/backend`. To include PostgreSQL opening-position, access, and phase lifecycle tests, set `TEST_DATABASE_URL` to the local development database URL first. Each test creates and removes its own schema.
 
 ### Inspect The Standard Map
 
