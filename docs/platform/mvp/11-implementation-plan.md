@@ -243,6 +243,8 @@ The adjudicator must not receive messages, users, sessions, admin/testing access
 
 After 4a, show the standard board, units, and supply-center control graphically. Let seats draft orders from the board and inspect resolved positions using the same seat-scoped contracts as the 4a forms. Map interactions do not decide order legality, reveal other seats' drafts, or change adjudication. Graphical board work is deferred until 4a is complete.
 
+Follow the [graphical board plan](12-graphical-board.md): establish persistent territorial coloring, verify playable geometry on a read-only board, then connect seat order entry. Keep the 4a forms available throughout.
+
 ## Phase 5: Local Admin/Testing Workflow And Seat-Scoped Views
 
 ### Goal

@@ -526,6 +526,15 @@ Notes:
 
 ---
 
+### Territorial coloring (board display)
+Occupation, territorial coloring, and supply-center control answer different questions. A unit occupies a board location now. A playable land or coastal province has a display affiliation that can outlast occupation. A supply center has a controller for rules purposes.
+
+Initialize display affiliation from the map's authored opening colors, including unoccupied national provinces; unassigned land is neutral. At each resolved boundary, an occupying army or fleet colors its entire land or coastal province for its power. An empty province keeps its previous color. Drafts, bounced moves, and dislodged units awaiting retreat do not claim a province. Seas and non-playable features have no territorial affiliation.
+
+Preserve the affiliation at each resolved checkpoint so inspecting an old board never shows later colors. Store power identity rather than a literal paint color. This is a platform display concern, never adjudicator input, a build entitlement, a victory condition, or a source of supply-center ownership.
+
+---
+
 ### RetreatRequirement
 Represents a retreat obligation created by adjudication.
 
