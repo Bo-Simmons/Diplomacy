@@ -6,13 +6,13 @@ COPY go.mod ./
 RUN go mod download
 
 COPY . ./
-RUN CGO_ENABLED=0 GOOS=linux go build -o /out/platform-api ./cmd/platform-api
+RUN CGO_ENABLED=0 GOOS=linux go build -o /out/ ./cmd/platform-api ./cmd/inspect-map
 
 FROM debian:bookworm-slim
 
 WORKDIR /app
 
-COPY --from=build /out/platform-api /app/platform-api
+COPY --from=build /out/ /app/
 
 EXPOSE 8080
 
