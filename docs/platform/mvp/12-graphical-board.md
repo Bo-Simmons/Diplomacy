@@ -18,6 +18,15 @@ Frame the full playable area before adding decoration: leave room for the Atlant
 
 ## Acceptance examples
 
+### Standard map themes
+
+**Classic** is the engraved atlas. **Simplified** is a schematic tile board with
+equal-sized land provinces, three-letter labels, and separate display positions
+for supply centers and each unit location. The chosen theme is a local display
+preference, not a game setting. Both presentations use the same province and
+location IDs, seat-scoped actions, order overlays, and adjudication results.
+Tile proximity communicates approximate geography, not legal adjacency.
+
 - An Austrian fleet moves from Trieste to neutral Albania, then leaves for the Adriatic. Empty Albania stays Austrian-colored; the sea does not change color. Another power's successful occupation changes Albania's color, but viewing the earlier snapshot still shows Austria. A bounce into Albania changes nothing.
 - A spring move into a foreign supply center may change the land fill before the center changes hands. Use three independent marks: province fill for territorial affiliation, a unit symbol for occupation, and a center marker for rules control. Give each an accessible text equivalent; color alone is not enough.
 - Check all 75 playable province IDs and all 120 board-location anchors against the standard map. Spain's two coasts can be selected independently when legal; Switzerland and Corsica cannot be selected as destinations. A Budapest army never gets a Helgoland Bight target.

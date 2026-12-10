@@ -4,6 +4,7 @@ import geometry from "./standard.json";
 import authored from "./standard-layout.json";
 import { standardCities } from "./standardCities";
 import { standardCoasts } from "./standardCoasts";
+import { schematicLocation, schematicPath, schematicTiles } from "./standardSchematic";
 import { coastalFleetSites } from "./coastalFleetSites";
 import { PlateFrame, SurfaceEngraving } from "./Engraving";
 import { AtlasNotation } from "./AtlasNotation";
@@ -12,10 +13,20 @@ import "./atlas.css";
 
 export type BoardUnit = { id:number; location:string; type:string; power:string; dislodged:boolean };
 export type PublicBoard = {units:BoardUnit[]; centers:Record<string,string>; territory:Record<string,string>};
-type Region = {id:string; name:string; code:string; path:string; anchor:number[]; locations:Record<string, number[]>; opening:string};
+type Region = {id:string; name:string; code:string; path:string; anchor:readonly number[]; locations:Record<string, number[]>; opening:string};
 type OrderLine = {source:string; action:string; subject?:string; target?:string; outcome?:string};
 type Pick = {label:string; source:string; locations:string[]; choose:(id:string)=>void; cancel:()=>void; adjustment?:"build"|"disband"};
 const regions = geometry as unknown as Region[];
+const classicRegions = regions;
+const schematicRegions = classicRegions.map(region=>{
+  const anchor=schematicTiles.get(region.code);
+  if(!anchor)throw Error("Missing schematic tile: "+region.code);
+  const [x,y]=anchor;
+  const coastCount=Object.keys(region.locations).filter(id=>/_c\d+$/.test(id)).length;
+  const locations=Object.fromEntries(Object.keys(region.locations).map(id=>[id,schematicLocation(id,coastCount,x,y)]));
+  return {...region,anchor,path:schematicPath(x,y),locations};
+});
+const schematicAnchors=new Map(schematicRegions.flatMap(region=>Object.entries(region.locations)));
 const landIds = regions.filter(region => region.id.startsWith("l_")).map(region => region.id);
 const placements:Record<string,{x:number;y:number;size:number;angle:number;bend:number|null}>=authored.items;
 const baseAnchors = new Map(regions.flatMap(r=>Object.entries(r.locations)));
@@ -75,7 +86,10 @@ export function SlotProof({editorSeed=false}:{editorSeed?:boolean}={}) {
 }
 
 export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMenu, editorSeed=false }: {board:PublicBoard;caption:string;phase?:{kind:string;year:number};orders?:OrderLine[];pick?:Pick;controls?:React.ReactNode;unitMenu?:React.ReactNode;editorSeed?:boolean}) {
-  const anchors=editorSeed?baseAnchors:authoredAnchors;
+  const [theme,setTheme]=useState(()=>localStorage.getItem("diplomacy.standard.theme")==="simplified"?"simplified":"classic");
+  const simplified=!editorSeed && theme==="simplified";
+  const regions=simplified?schematicRegions:classicRegions;
+  const anchors=simplified?schematicAnchors:editorSeed?baseAnchors:authoredAnchors;
   const uid=useId().replaceAll(":","");
   const plate=useRef<SVGSVGElement>(null);
   useLayoutEffect(()=>{
@@ -86,7 +100,7 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
       const box=text.getBBox();
       text.setAttribute("transform",`translate(${-box.x-box.width/2} ${-box.y-box.height/2})`);
     }
-  },[board]);
+  },[board,simplified]);
   const [selected,setSelected]=useState("");
   const [zoom,setZoom]=useState(1);
   const selectedRegion=regions.find(r=>r.id===selected);
@@ -129,8 +143,12 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
   }
   function affiliation(r:Region) {return board.territory[r.id] || r.opening;}
   return <section className="atlas" aria-label={caption}>
-    <div className="atlas-heading"><div><span>POLITICAL ATLAS · PLATE I</span><h2>The European theatre</h2></div>
+    <div className="atlas-heading"><div><span>{simplified?"STANDARD DIPLOMACY":"POLITICAL ATLAS · PLATE I"}</span><h2>The European theatre</h2></div>
       <div className="atlas-tools"><span>{caption}</span>
+        {!editorSeed && <select aria-label="Map theme" value={theme} onChange={event=>{
+          setTheme(event.target.value);
+          localStorage.setItem("diplomacy.standard.theme",event.target.value);
+        }}><option value="classic">Classic</option><option value="simplified">Simplified</option></select>}
         {pick && <span>{pick.adjustment==="build"?"Select a build site":pick.adjustment==="disband"?"Select a unit to disband":!pick.source ? "Select unit or build site" : regions.find(r=>r.id===provinceOf(pick.source))?.name+" · "+pick.label}</span>}
         {(pick?.source || buildOptions.length>0) && <button title="Cancel selection" aria-label="Cancel selection" onClick={()=>{setBuildSite("");pick?.cancel();}}>&times;</button>}
         <button title="Zoom out" aria-label="Zoom out" disabled={zoom===1} onClick={()=>setZoom(zoom-1)}>&minus;</button>
@@ -138,7 +156,7 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
       </div></div>
     {controls}
     <div className="atlas-layout"><div className="atlas-scroll" data-zoom={zoom} tabIndex={0} aria-label="Scrollable map">
-      <svg ref={plate} role="group" aria-label="Standard Diplomacy map" viewBox="-44 -36 1612 1450" style={{width:(100*zoom)+"%"}}>
+      <svg ref={plate} role="group" aria-label="Standard Diplomacy map" className={simplified?"schematic-map":undefined} viewBox="-44 -36 1612 1450" style={{width:(100*zoom)+"%"}}>
         <defs>
           {(["land","sea"] as const).map(surface=>
             <filter key={surface} id={uid+surface+"-halo"} x="-30%" y="-80%" width="160%" height="260%" colorInterpolationFilters="sRGB">
@@ -159,18 +177,24 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
           </filter>
           <marker id={uid+"arrow"} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#263f41"/></marker>
         </defs>
-        <PlateFrame/>
+        {!simplified && <PlateFrame/>}
+        {simplified && <text x="5" y="20" className="schematic-title">{phase?`${title(phase.kind.split("_")[0])} ${phase.year}`:"Standard board"}</text>}
         {regions.map(r=><use key={r.id} data-province={r.id} href={"#"+uid+r.id}
-          fill={r.id.startsWith("s_")?"#ced8c9":affiliation(r)?`url(#${uid+affiliation(r)})`:"#eee5cc"}
+          fill={r.id.startsWith("s_")?(simplified?"#d6e8ec":"#ced8c9"):affiliation(r)?(simplified?palette[affiliation(r)]?.wash:`url(#${uid+affiliation(r)})`):"#eee5cc"}
           className={"atlas-region"+(r.id.startsWith("s_")?" sea-zone":"")}
           onClick={()=>select(r)}><title>{r.name}</title></use>)}
-        <SurfaceEngraving uid={uid} landIds={landIds} date={phase && `${title(phase.kind.split("_")[0])} ${phase.year}`}/>
+        {!simplified && <SurfaceEngraving uid={uid} landIds={landIds} date={phase && `${title(phase.kind.split("_")[0])} ${phase.year}`}/>}
         <g pointerEvents="none">
-          <rect width="1524" height="1357" filter={`url(#${uid}grain)`} opacity=".12" style={{mixBlendMode:"multiply"}}/>
+          {!simplified && <rect width="1524" height="1357" filter={`url(#${uid}grain)`} opacity=".12" style={{mixBlendMode:"multiply"}}/>}
           {regions.filter(r=>r.id===selected||provinceTargets.has(r.id)).map(r=>
             <use key={r.id} href={"#"+uid+r.id} fill={provinceTargets.has(r.id)?"#167951":"none"} fillOpacity=".19" className={provinceTargets.has(r.id)?"available-border":"selected-border"}/>)}
           {regions.map(r=>{
             const [x,y]=r.anchor, sea=r.id.startsWith("s_");
+            if(simplified)return <g key={r.id}>
+              <text className="schematic-code" x={x} y={y-24} textAnchor="middle">{r.code}</text>
+              {Object.entries(r.locations).map(([id,[slotX,slotY]])=><path key={id} data-schematic-slot={id}
+                className="schematic-slot" d={`M${slotX-18} ${slotY+10}h36`}/>)}
+            </g>;
             const [dx,dy]=labelOffsets[r.code] ?? [0,-17];
             const label=sea?r.name.replace(" Ocean","").replace("Mediterranean","Med."):r.name;
             const halo=`url(#${uid}${sea?"sea":"land"}-halo)`;
@@ -218,12 +242,13 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
           </g>)}
           {Object.entries(board.centers).map(([province, controller])=>{
             const [city, x, y] = standardCities[province];
-            const p=editorSeed?undefined:placements["Center:"+province];
+            const tile=simplified?schematicRegions.find(r=>r.id===province)?.anchor:undefined;
+            const p=tile?{x:tile[0]+38,y:tile[1]-35}:editorSeed?undefined:placements["Center:"+province];
             return <circle key={province} data-center={province} aria-label={city+" supply center"}
               cx={p?.x??x} cy={p?.y??y} r="5.8" stroke="#3f4034" strokeWidth="2" fill={palette[controller]?.ink ?? "#fcf5df"}/>;
           })}
         </g>
-        {Object.entries(standardCoasts).filter(([id])=>allowed.has(id)).map(([id,path])=>{
+        {!simplified && Object.entries(standardCoasts).filter(([id])=>allowed.has(id)).map(([id,path])=>{
           const region=regions.find(r=>r.id===provinceOf(id))!;
           const name=region.name+": "+coastName(id,region);
           return <g key={id} className="shore-choice" onClick={()=>{if(pick?.adjustment==="build")select(region);else {setSelected(region.id);pick?.choose(id);}}}>
@@ -235,8 +260,8 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
         {regions.filter(r=>Object.keys(r.locations).length>2).flatMap(r=>
           Object.entries(r.locations).filter(([id])=>/_c\d+$/.test(id)).map(([id,[x,y]])=>{
             const active=allowed.has(id), name=coastName(id,r);
-            const tag=editorSeed?undefined:placements["Coast:"+id];
-            const [tagX,tagY]=tag?[tag.x,tag.y]:coastTagSites[id] ?? [x,y+16];
+            const tag=editorSeed||simplified?undefined:placements["Coast:"+id];
+            const [tagX,tagY]=simplified?[x,y-16]:tag?[tag.x,tag.y]:coastTagSites[id] ?? [x,y+16];
             return <g key={id} data-tag={id} transform={`translate(${tagX} ${tagY})`} className={"coast-slot"+(active?" legal":"")}
               pointerEvents={active?"all":"none"} onClick={()=>{if(active){if(pick?.adjustment==="build")select(r);else {setSelected(r.id);pick?.choose(id);}}}}>
               <title>{r.name+": "+name}</title>
@@ -247,8 +272,9 @@ export function Atlas({ board, caption, phase, orders=[], pick, controls, unitMe
         <g pointerEvents="none" aria-label="Units">
           {board.units.map(u=>{
             const a=anchors.get(u.location);if(!a)return null;
-            return <svg key={u.id} data-slot={u.location} x={a[0]-34+(u.dislodged?36:0)} y={a[1]-24+(u.dislodged?28:0)-(coastalFleetSites[u.location]?4:0)}
-              width="68" height="48" viewBox="-3 -3 106 72" opacity={u.dislodged ? 0.65 : 1}
+            const [width,height]=simplified?[40,26]:[68,48];
+            return <svg key={u.id} data-slot={u.location} x={a[0]-width/2+(u.dislodged?(simplified?28:36):0)} y={a[1]-height/2+(u.dislodged?(simplified?4:28):0)-(!simplified&&coastalFleetSites[u.location]?4:0)}
+              width={width} height={height} viewBox="-3 -3 106 72" opacity={u.dislodged ? 0.65 : 1}
               pointerEvents={pick && allowed.has(u.location)?"all":"none"}
               onClick={()=>{setSelected(provinceOf(u.location));pick?.choose(u.location);}}>
               <rect x="-3" y="-3" width="106" height="72" fill="transparent"/>

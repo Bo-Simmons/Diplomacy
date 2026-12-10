@@ -9,6 +9,11 @@
 .workspace:has(.atlas) { max-width:1320px; }
 .atlas-scroll { overflow:auto; max-height:88vh; min-height:180px; background:#f7f1e3; border:1px solid #b6ac91; }
 .atlas-scroll svg { display:block; height:auto; }
+.schematic-map { background:#edf0ef; }
+.schematic-map .atlas-region { stroke:#596766; stroke-width:1.5; }
+.schematic-map .atlas-region.sea-zone { stroke:#668387; stroke-dasharray:4 3; }
+.schematic-title,.schematic-code { fill:#1b2d2e; font:700 23px system-ui,sans-serif; }
+.schematic-slot { fill:none; stroke:#263f41; stroke-opacity:.34; stroke-width:1.5; }
 .atlas-scroll[data-zoom="1"] { max-height:none; }
 .atlas-region { stroke:#706952; stroke-width:1.7; stroke-linejoin:round; cursor:pointer; }
 .atlas-region.sea-zone { stroke:#7d8a7c; stroke-width:1.3; }
