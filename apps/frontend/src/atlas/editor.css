@@ -1,0 +1,14 @@
+.layout-editor { display:grid; grid-template-columns:210px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); height:100dvh; background:#faf9f4; color:#313c36; }
+.editor-seed { position:absolute; left:-3000px; width:1300px; pointer-events:none; }
+.layout-editor header { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:10px 16px; border-bottom:1px solid #b8b8ac; }
+.layout-editor h1 { margin:0 auto 0 0; font:24px Georgia,serif; }
+.layout-editor aside { overflow:auto; padding:12px; }
+.layout-editor aside>label,.layout-editor fieldset label { display:block; margin:0 0 8px; font-size:14px; }
+.layout-editor select,.layout-editor input[type=number] { display:block; width:100%; padding:5px; }
+.layout-editor fieldset { margin:12px 0; padding:8px; border:1px solid #b8b8ac; }
+.editor-scroll { overflow:auto; background:#e6e7df; }
+.editor-plate>svg { display:block; width:100%; height:auto; }
+.editor-plate [data-edit] { cursor:grab; touch-action:none; }
+.editor-plate [data-edit]:active { cursor:grabbing; }
+.edit-selected { filter:drop-shadow(0 0 2px #fcfcf3) drop-shadow(0 0 3px #008994); }
+@media(max-width:650px){.layout-editor{grid-template-columns:140px minmax(0,1fr)}.layout-editor aside{padding:6px}}

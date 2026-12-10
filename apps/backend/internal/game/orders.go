@@ -114,7 +114,7 @@ func (s *Store) SaveOrders(ctx context.Context, id int64, number int, token stri
 		}
 		var choices judge.MoveChoices
 		for i, line := range lines {
-			if line.Action != "move" && line.Action != "move_via_convoy" {
+			if line.Action != "move" && line.Action != "move_via_convoy" && line.Action != "support_move" {
 				continue
 			}
 			if choices == nil {
@@ -122,6 +122,40 @@ func (s *Store) SaveOrders(ctx context.Context, id int64, number int, token stri
 				if err != nil {
 					return err
 				}
+			}
+			if line.Action == "support_move" {
+				matchesTarget := func(target string) bool { return s.provinceOf[target] == s.provinceOf[line.Target] }
+				if !slices.ContainsFunc(choices[line.Source]["support_move:"+line.Subject], matchesTarget) {
+					return fmt.Errorf("%w: unsupported subject or destination", ErrInvalidOrders)
+				}
+				// Only complete our own submission. Never inspect another seat's orders.
+				moves, owned := choices[line.Subject]
+				if !submit || !owned {
+					continue
+				}
+				idx := slices.IndexFunc(lines, func(o judge.Order) bool { return o.Source == line.Subject })
+				if idx >= 0 {
+					o := lines[idx]
+					if (o.Action != "move" && o.Action != "move_via_convoy") || !matchesTarget(o.Target) {
+						return fmt.Errorf("%w: supported unit has a conflicting order", ErrInvalidOrders)
+					}
+					continue
+				}
+				var target string
+				for _, dst := range moves["move"] {
+					if !matchesTarget(dst) {
+						continue
+					}
+					if target != "" {
+						return fmt.Errorf("%w: choose a coast for the supported move", ErrInvalidOrders)
+					}
+					target = dst
+				}
+				if target == "" {
+					return fmt.Errorf("%w: specify the supported move explicitly", ErrInvalidOrders)
+				}
+				lines = append(lines, judge.Order{Source: line.Subject, Action: "move", Target: target})
+				continue
 			}
 			if !slices.Contains(choices[line.Source][line.Action], line.Target) {
 				return fmt.Errorf("%w: line %d: %s cannot %s to %s", ErrInvalidOrders, i+1, line.Source, strings.ReplaceAll(line.Action, "_", " "), line.Target)

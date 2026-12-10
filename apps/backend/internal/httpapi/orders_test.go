@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"diplomacy/apps/backend/internal/game"
+	"diplomacy/apps/backend/internal/judge"
 	"encoding/json"
 	"log/slog"
 	"net/http/httptest"
@@ -10,6 +11,42 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestSupportOnlySubmissionCompletesOwnedMove(t *testing.T) {
+	db, _ := newGameTest(t)
+	ctx := context.Background()
+	store, err := game.NewStore(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := store.Create(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin, err := store.Admin(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, seat := range admin.Seats {
+		if seat.Power != "france" {
+			continue
+		}
+		support := judge.Order{Source: "l_marseilles_l", Action: "support_move", Subject: "l_paris_l", Target: "l_burgundy_l"}
+		if err := store.SaveOrders(ctx, id, 1, seat.Token, []judge.Order{support}, true); err != nil {
+			t.Fatal(err)
+		}
+		v, err := store.ForSeat(ctx, id, seat.Token)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := judge.Order{Source: "l_paris_l", Action: "move", Target: "l_burgundy_l"}
+		if len(v.Submitted) != 2 || v.Submitted[1] != want {
+			t.Fatalf("unexpected submission: %+v", v.Submitted)
+		}
+		return
+	}
+	t.Fatal("French seat missing")
+}
 
 // A saved revision is private and does not silently replace a submitted set.
 func TestLockSelectsLatestSubmissionNotDraft(t *testing.T) {

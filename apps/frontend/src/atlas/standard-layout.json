@@ -1,0 +1,1203 @@
+{
+  "version": 1,
+  "map": "standard",
+  "items": {
+    "Unit:s_norwegian_sea_s": {
+      "x": 520.2,
+      "y": 282.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_norwegian_sea": {
+      "x": 534.2,
+      "y": 249.1,
+      "size": 32.6,
+      "angle": 2,
+      "bend": -20
+    },
+    "Label:s_north_atlantic_ocean": {
+      "x": 150.8,
+      "y": 466.4,
+      "size": 31.6,
+      "angle": 11,
+      "bend": -23
+    },
+    "Label:s_mid_atlantic_ocean": {
+      "x": 118.5,
+      "y": 890.4,
+      "size": 29.6,
+      "angle": 11,
+      "bend": -12
+    },
+    "Label:s_gulf_of_lyon": {
+      "x": 492.1,
+      "y": 1092.7,
+      "size": 28.6,
+      "angle": -20,
+      "bend": -17
+    },
+    "Unit:s_gulf_of_lyon_s": {
+      "x": 505.6,
+      "y": 1115.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_western_mediterranean": {
+      "x": 406.7,
+      "y": 1220.1,
+      "size": 28.6,
+      "angle": 0,
+      "bend": 32
+    },
+    "Unit:s_western_mediterranean_s": {
+      "x": 427.1,
+      "y": 1190,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:s_ionian_sea_s": {
+      "x": 866,
+      "y": 1307.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_ionian_sea": {
+      "x": 807.5,
+      "y": 1314.9,
+      "size": 31.6,
+      "angle": -20,
+      "bend": -59
+    },
+    "Label:s_adriatic_sea": {
+      "x": 753.8,
+      "y": 1070.5,
+      "size": 21,
+      "angle": 40,
+      "bend": -38
+    },
+    "Label:s_tyrrhenian_sea": {
+      "x": 657.6,
+      "y": 1171.4,
+      "size": 24.6,
+      "angle": 40,
+      "bend": -60
+    },
+    "Unit:s_tyrrhenian_sea_s": {
+      "x": 645.5,
+      "y": 1183.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_skagerrak": {
+      "x": 646.2,
+      "y": 529.2,
+      "size": 19,
+      "angle": 0,
+      "bend": 146
+    },
+    "Label:s_baltic_sea": {
+      "x": 793.8,
+      "y": 608.9,
+      "size": 23.6,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:s_baltic_sea_s": {
+      "x": 819.2,
+      "y": 614.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_gulf_of_bothnia": {
+      "x": 847.9,
+      "y": 426.2,
+      "size": 18,
+      "angle": 30,
+      "bend": null
+    },
+    "Label:s_barents_sea": {
+      "x": 1010.5,
+      "y": 54.5,
+      "size": 26.6,
+      "angle": 20,
+      "bend": 45
+    },
+    "Unit:s_barents_sea_s": {
+      "x": 1070.2,
+      "y": 42,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_st_petersburg_c2": {
+      "x": 1006.2,
+      "y": 434.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_st_petersburg": {
+      "x": 1027.6,
+      "y": 446.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Coast:l_st_petersburg_c2": {
+      "x": 1007.8,
+      "y": 463,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_finland_c1": {
+      "x": 891.4,
+      "y": 444.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_finland_l": {
+      "x": 937.1,
+      "y": 344.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_livonia_c1": {
+      "x": 921.6,
+      "y": 527.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_livonia_l": {
+      "x": 968.7,
+      "y": 543.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Coast:l_st_petersburg_c1": {
+      "x": 1147.4,
+      "y": 182.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_st_petersburg": {
+      "x": 1163,
+      "y": 260.6,
+      "size": 27,
+      "angle": -61,
+      "bend": 19
+    },
+    "Unit:l_st_petersburg_l": {
+      "x": 1111.9,
+      "y": 389.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_livonia": {
+      "x": 948.5,
+      "y": 578.9,
+      "size": 21.92,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_warsaw": {
+      "x": 928.3,
+      "y": 756.4,
+      "size": 25.92,
+      "angle": -21,
+      "bend": -11
+    },
+    "Unit:l_warsaw_l": {
+      "x": 941.7,
+      "y": 695.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_moscow": {
+      "x": 1312.6,
+      "y": 460.4,
+      "size": 42.92,
+      "angle": -25,
+      "bend": -7
+    },
+    "Label:l_sevastopol": {
+      "x": 1418.7,
+      "y": 791.1,
+      "size": 25.92,
+      "angle": 15,
+      "bend": 29
+    },
+    "Unit:l_sevastopol_l": {
+      "x": 1362.3,
+      "y": 831,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_sevastopol_c1": {
+      "x": 1209.4,
+      "y": 957.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_sevastopol": {
+      "x": 1207.8,
+      "y": 934.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_rumania_c1": {
+      "x": 1095.4,
+      "y": 976.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_rumania_l": {
+      "x": 1008.6,
+      "y": 1002.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_rumania": {
+      "x": 1027.4,
+      "y": 977.4,
+      "size": 20,
+      "angle": -31,
+      "bend": -24
+    },
+    "Unit:l_bulgaria_l": {
+      "x": 1016.6,
+      "y": 1076.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_bulgaria": {
+      "x": 983.8,
+      "y": 1067.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_bulgaria_c1": {
+      "x": 1079.7,
+      "y": 1029.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Coast:l_bulgaria_c1": {
+      "x": 1058.1,
+      "y": 1051.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_armenia_c1": {
+      "x": 1413.9,
+      "y": 1027,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_ankara_l": {
+      "x": 1229.6,
+      "y": 1112.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_ankara": {
+      "x": 1269.7,
+      "y": 1081.7,
+      "size": 25.92,
+      "angle": 0,
+      "bend": 28
+    },
+    "Label:l_armenia": {
+      "x": 1423.6,
+      "y": 1128.3,
+      "size": 25.92,
+      "angle": 13,
+      "bend": -33
+    },
+    "Label:l_smyrna": {
+      "x": 1232.9,
+      "y": 1230.1,
+      "size": 26,
+      "angle": 6,
+      "bend": -21
+    },
+    "Unit:l_smyrna_l": {
+      "x": 1159.3,
+      "y": 1214.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_constantinople": {
+      "x": 1151.7,
+      "y": 1143.9,
+      "size": 12,
+      "angle": -43,
+      "bend": -85
+    },
+    "Unit:l_constantinople_c1": {
+      "x": 1090.6,
+      "y": 1113.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_constantinople_l": {
+      "x": 1093.5,
+      "y": 1146.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_ankara_c1": {
+      "x": 1233.1,
+      "y": 1045,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_black_sea": {
+      "x": 1227.3,
+      "y": 1001.7,
+      "size": 38.6,
+      "angle": -20,
+      "bend": 64
+    },
+    "Unit:s_black_sea_s": {
+      "x": 1259.8,
+      "y": 1007.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_budapest": {
+      "x": 905.5,
+      "y": 911.6,
+      "size": 25.92,
+      "angle": 14,
+      "bend": 49
+    },
+    "Unit:l_galicia_l": {
+      "x": 952.9,
+      "y": 821,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_galicia": {
+      "x": 932.4,
+      "y": 836.9,
+      "size": 24,
+      "angle": 23,
+      "bend": 40
+    },
+    "Unit:l_greece_c1": {
+      "x": 956,
+      "y": 1263.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_greece": {
+      "x": 924.1,
+      "y": 1162.4,
+      "size": 20,
+      "angle": -46,
+      "bend": 33
+    },
+    "Unit:l_greece_l": {
+      "x": 945.1,
+      "y": 1189.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_greece": {
+      "x": 975.2,
+      "y": 1231.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_aegean_sea": {
+      "x": 1023.7,
+      "y": 1232.1,
+      "size": 25.6,
+      "angle": 65,
+      "bend": -59
+    },
+    "Unit:s_aegean_sea_s": {
+      "x": 1038.6,
+      "y": 1245.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:s_eastern_mediterranean_s": {
+      "x": 1208.8,
+      "y": 1290.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_eastern_mediterranean": {
+      "x": 1205.3,
+      "y": 1330.8,
+      "size": 21.6,
+      "angle": 10,
+      "bend": -20
+    },
+    "Unit:l_syria_c1": {
+      "x": 1352.4,
+      "y": 1286.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_tunis_c1": {
+      "x": 611.5,
+      "y": 1266,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_tunis_l": {
+      "x": 581.1,
+      "y": 1306.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_tunis": {
+      "x": 594.3,
+      "y": 1345.6,
+      "size": 21,
+      "angle": -23,
+      "bend": -16
+    },
+    "Unit:l_north_africa_c1": {
+      "x": 142.3,
+      "y": 1241.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_north_africa_l": {
+      "x": 174.5,
+      "y": 1276.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_north_africa": {
+      "x": 269.4,
+      "y": 1337,
+      "size": 37,
+      "angle": -3,
+      "bend": -11
+    },
+    "Label:l_spain": {
+      "x": 228.7,
+      "y": 1106.1,
+      "size": 30.92,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_spain_l": {
+      "x": 257,
+      "y": 1067.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_portugal_l": {
+      "x": 116.1,
+      "y": 1098.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_portugal_c1": {
+      "x": 73.2,
+      "y": 1088.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_portugal": {
+      "x": 133.9,
+      "y": 1049,
+      "size": 20,
+      "angle": -48,
+      "bend": 18
+    },
+    "Unit:s_mid_atlantic_ocean_s": {
+      "x": 86.9,
+      "y": 904.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_brest_c1": {
+      "x": 289.3,
+      "y": 801.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_brest_l": {
+      "x": 359.6,
+      "y": 840.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_brest": {
+      "x": 339.6,
+      "y": 836.2,
+      "size": 21,
+      "angle": 25,
+      "bend": null
+    },
+    "Unit:l_paris_l": {
+      "x": 426,
+      "y": 885.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_paris": {
+      "x": 420.5,
+      "y": 864.6,
+      "size": 24,
+      "angle": 11,
+      "bend": -12
+    },
+    "Label:l_burgundy": {
+      "x": 507.9,
+      "y": 919.8,
+      "size": 22,
+      "angle": -40,
+      "bend": -18
+    },
+    "Unit:l_marseilles_c1": {
+      "x": 440,
+      "y": 1034,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_marseilles_l": {
+      "x": 506.9,
+      "y": 1010.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_marseilles": {
+      "x": 466.7,
+      "y": 991.7,
+      "size": 19,
+      "angle": -3,
+      "bend": 25
+    },
+    "Center:l_marseilles": {
+      "x": 450.8,
+      "y": 1019.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_picardy": {
+      "x": 456.7,
+      "y": 817.3,
+      "size": 18,
+      "angle": 0,
+      "bend": -11
+    },
+    "Unit:l_picardy_l": {
+      "x": 463.5,
+      "y": 786.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_picardy_c1": {
+      "x": 435.5,
+      "y": 775.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_belgium_c1": {
+      "x": 488.7,
+      "y": 747.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_belgium_l": {
+      "x": 524.3,
+      "y": 769.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_belgium": {
+      "x": 507.3,
+      "y": 778.2,
+      "size": 16,
+      "angle": 33,
+      "bend": -12
+    },
+    "Label:s_english_channel": {
+      "x": 342.1,
+      "y": 765.2,
+      "size": 17,
+      "angle": -3,
+      "bend": 26
+    },
+    "Unit:s_english_channel_s": {
+      "x": 327.4,
+      "y": 768.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_london_c1": {
+      "x": 438.3,
+      "y": 733.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_london_l": {
+      "x": 398.7,
+      "y": 721.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_london": {
+      "x": 424,
+      "y": 723.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_yorkshire_l": {
+      "x": 411.8,
+      "y": 666.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_yorkshire_c1": {
+      "x": 436.3,
+      "y": 632.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:s_irish_sea_s": {
+      "x": 272.3,
+      "y": 699,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_irish_sea": {
+      "x": 260.3,
+      "y": 697.7,
+      "size": 21.6,
+      "angle": -25,
+      "bend": -16
+    },
+    "Unit:l_wales_l": {
+      "x": 347.7,
+      "y": 666.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_wales_c1": {
+      "x": 331.1,
+      "y": 712.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_wales": {
+      "x": 350.2,
+      "y": 695.2,
+      "size": 12,
+      "angle": 11,
+      "bend": null
+    },
+    "Unit:s_north_atlantic_ocean_s": {
+      "x": 135.5,
+      "y": 483.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_north_sea": {
+      "x": 500,
+      "y": 571.2,
+      "size": 21.6,
+      "angle": -20,
+      "bend": null
+    },
+    "Unit:s_north_sea_s": {
+      "x": 502.9,
+      "y": 598.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_prussia": {
+      "x": 842.8,
+      "y": 687.6,
+      "size": 20,
+      "angle": -23,
+      "bend": -10
+    },
+    "Unit:l_prussia_l": {
+      "x": 789.3,
+      "y": 685.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_prussia_c1": {
+      "x": 842.7,
+      "y": 644.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_silesia": {
+      "x": 764.1,
+      "y": 779.5,
+      "size": 22,
+      "angle": 17,
+      "bend": 45
+    },
+    "Unit:l_silesia_l": {
+      "x": 764.3,
+      "y": 758.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_bohemia_l": {
+      "x": 751.6,
+      "y": 845.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_tyrolia_l": {
+      "x": 678.8,
+      "y": 911.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_tyrolia": {
+      "x": 725.9,
+      "y": 908.1,
+      "size": 15,
+      "angle": 9,
+      "bend": 10
+    },
+    "Label:l_vienna": {
+      "x": 813,
+      "y": 883.1,
+      "size": 23,
+      "angle": -27,
+      "bend": -17
+    },
+    "Unit:l_vienna_l": {
+      "x": 807.8,
+      "y": 930.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_trieste_c1": {
+      "x": 724,
+      "y": 987.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_trieste_l": {
+      "x": 823.6,
+      "y": 1034.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_trieste": {
+      "x": 778.9,
+      "y": 1017.2,
+      "size": 18,
+      "angle": 34,
+      "bend": -5
+    },
+    "Unit:l_serbia_l": {
+      "x": 917.7,
+      "y": 1071.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_serbia": {
+      "x": 890.7,
+      "y": 1015.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_serbia": {
+      "x": 904.6,
+      "y": 1041.5,
+      "size": 22,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_naples_c1": {
+      "x": 742.9,
+      "y": 1158.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_apulia_c1": {
+      "x": 798.4,
+      "y": 1123.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_apulia_l": {
+      "x": 762.2,
+      "y": 1104.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_rome_c1": {
+      "x": 706.6,
+      "y": 1136.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_rome_l": {
+      "x": 694.7,
+      "y": 1099.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_naples": {
+      "x": 746.6,
+      "y": 1252.5,
+      "size": 23,
+      "angle": -22,
+      "bend": -22
+    },
+    "Unit:l_ukraine_l": {
+      "x": 1138.1,
+      "y": 812.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_ukraine": {
+      "x": 1132.3,
+      "y": 782.7,
+      "size": 31.92,
+      "angle": -25,
+      "bend": 6
+    },
+    "Label:l_edinburgh": {
+      "x": 403.9,
+      "y": 524.2,
+      "size": 10,
+      "angle": -45,
+      "bend": 0
+    },
+    "Unit:l_edinburgh_c1": {
+      "x": 412.7,
+      "y": 545.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_edinburgh_l": {
+      "x": 402.9,
+      "y": 517.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_clyde_l": {
+      "x": 360.6,
+      "y": 517.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_clyde_c1": {
+      "x": 391,
+      "y": 453.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_clyde": {
+      "x": 381.5,
+      "y": 483.6,
+      "size": 12,
+      "angle": -34,
+      "bend": 0
+    },
+    "Unit:l_liverpool_c1": {
+      "x": 366,
+      "y": 617.3,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_liverpool_l": {
+      "x": 390.5,
+      "y": 619.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_liverpool": {
+      "x": 388.8,
+      "y": 616.9,
+      "size": 10,
+      "angle": 68,
+      "bend": 33
+    },
+    "Label:l_yorkshire": {
+      "x": 407.9,
+      "y": 679.6,
+      "size": 12,
+      "angle": -32,
+      "bend": -31
+    },
+    "Label:l_london": {
+      "x": 440.4,
+      "y": 705.6,
+      "size": 13,
+      "angle": -42,
+      "bend": -22
+    },
+    "Unit:s_helgoland_bight_s": {
+      "x": 571.5,
+      "y": 632.5,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:s_helgoland_bight": {
+      "x": 565.9,
+      "y": 632.8,
+      "size": 10,
+      "angle": -41,
+      "bend": 98
+    },
+    "Unit:l_holland_c1": {
+      "x": 529.6,
+      "y": 694.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_holland": {
+      "x": 552.9,
+      "y": 718.6,
+      "size": 15,
+      "angle": -53,
+      "bend": -9
+    },
+    "Unit:l_holland_l": {
+      "x": 551.7,
+      "y": 719.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Center:l_holland": {
+      "x": 532.9,
+      "y": 714.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_denmark_c1": {
+      "x": 672.1,
+      "y": 602.4,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_denmark_l": {
+      "x": 639.5,
+      "y": 591.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_denmark": {
+      "x": 649.4,
+      "y": 587.5,
+      "size": 19,
+      "angle": 10,
+      "bend": 41
+    },
+    "Label:l_munich": {
+      "x": 646.1,
+      "y": 861.6,
+      "size": 24,
+      "angle": 0,
+      "bend": 25
+    },
+    "Label:l_ruhr": {
+      "x": 580.4,
+      "y": 827.9,
+      "size": 24,
+      "angle": -15,
+      "bend": -10
+    },
+    "Unit:l_ruhr_l": {
+      "x": 576.5,
+      "y": 785.8,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_berlin_l": {
+      "x": 690.1,
+      "y": 734,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_kiel": {
+      "x": 627.3,
+      "y": 732.6,
+      "size": 25.92,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_kiel_l": {
+      "x": 618.8,
+      "y": 695.7,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_sweden": {
+      "x": 766.9,
+      "y": 375.7,
+      "size": 30,
+      "angle": -68,
+      "bend": 27
+    },
+    "Unit:l_norway_l": {
+      "x": 670.4,
+      "y": 414.2,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_norway": {
+      "x": 651.1,
+      "y": 384.2,
+      "size": 34,
+      "angle": -40,
+      "bend": 35
+    },
+    "Coast:l_spain_c1": {
+      "x": 204.5,
+      "y": 978.9,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Unit:l_spain_c2": {
+      "x": 215.3,
+      "y": 1205.1,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Coast:l_spain_c2": {
+      "x": 221.4,
+      "y": 1196.6,
+      "size": 1,
+      "angle": 0,
+      "bend": null
+    },
+    "Label:l_rome": {
+      "x": 691.5,
+      "y": 1096.8,
+      "size": 18,
+      "angle": 43,
+      "bend": 6
+    },
+    "Label:l_apulia": {
+      "x": 788.9,
+      "y": 1144.1,
+      "size": 13,
+      "angle": 26,
+      "bend": -5
+    },
+    "Label:l_piedmont": {
+      "x": 595.5,
+      "y": 979.6,
+      "size": 14,
+      "angle": -40,
+      "bend": 10
+    },
+    "Label:l_albania": {
+      "x": 874,
+      "y": 1136.6,
+      "size": 14,
+      "angle": 71,
+      "bend": 0
+    }
+  }
+}

@@ -33,6 +33,40 @@ func (b *Board) MoveChoices(kind string, year int, units []Unit, power string) (
 			}
 			slices.Sort(actions[action])
 		}
+		// Support and convoy options branch first by occupied subject, then
+		// by destination province. A support to the subject itself means hold.
+		for action, template := range map[string]godip.Order{"support_move": orders.SupportOrder, "convoy": orders.ConvoyOrder} {
+			tree := template.Options(s, unit.Nation, node.Super())
+			for origin, targets := range tree[godip.SrcProvince(node)] {
+				prov := origin.(godip.Province)
+				piece, actual, ok := s.Unit(prov)
+				if !ok {
+					continue
+				}
+				subject := b.locations[actual][piece.Type]
+				key := action + ":" + subject
+				for target := range targets {
+					dst := target.(godip.Province)
+					if action == "support_move" && dst.Super() == prov.Super() {
+						actions["support_hold"] = append(actions["support_hold"], subject)
+						continue
+					}
+					location := b.locations[dst.Super()][godip.Army]
+					if location == "" {
+						location = b.locations[dst.Super()][godip.Fleet]
+					}
+					if location != "" {
+						actions[key] = append(actions[key], location)
+					}
+				}
+				if len(actions[key]) > 0 {
+					actions[action] = append(actions[action], subject)
+					slices.Sort(actions[key])
+				}
+			}
+			slices.Sort(actions[action])
+		}
+		slices.Sort(actions["support_hold"])
 	}
 	return result, nil
 }

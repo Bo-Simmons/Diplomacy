@@ -47,6 +47,20 @@ func TestSupportedAttackRetreatAndFallCapture(t *testing.T) {
 	}
 }
 
+func TestBurgundySupportChoicesRequireAUnitAndSharedDestination(t *testing.T) {
+	units := []Unit{piece(1, "france", "army", "l_burgundy_l"), piece(2, "france", "army", "l_picardy_l"), piece(3, "france", "army", "l_portugal_l")}
+	choices, err := standard(t).MoveChoices("fall_movement", 1902, units, "france")
+	if err != nil {
+		t.Fatal(err)
+	}
+	burgundy := choices["l_burgundy_l"]
+	if !slices.Equal(burgundy["support_move"], []string{"l_picardy_l"}) ||
+		!slices.Contains(burgundy["support_move:l_picardy_l"], "l_belgium_l") ||
+		slices.Contains(burgundy["support_move:l_picardy_l"], "l_brest_l") {
+		t.Fatalf("unexpected support choices: %+v", burgundy)
+	}
+}
+
 func TestMoveChoicesPreserveCoastsAndPotentialConvoys(t *testing.T) {
 	b := standard(t)
 	units := []Unit{piece(1, "england", "army", "l_london_l"), piece(2, "france", "fleet", "s_north_sea_s"), piece(3, "england", "fleet", "l_spain_c1")}

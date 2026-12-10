@@ -139,6 +139,7 @@ type AdminSeat struct {
 }
 
 type AdminView struct {
+	Board          json.RawMessage `json:"board"`
 	Game           Summary         `json:"game"`
 	Seats          []AdminSeat     `json:"seats"`
 	NeutralCenters []string        `json:"neutralCenters"`
@@ -147,6 +148,7 @@ type AdminView struct {
 }
 
 type SeatView struct {
+	Board       json.RawMessage   `json:"board"`
 	MoveChoices judge.MoveChoices `json:"moveChoices,omitempty"`
 	Game        Summary           `json:"game"`
 	Seat        Seat              `json:"seat"`
@@ -207,6 +209,9 @@ func (s *Store) Admin(ctx context.Context, id int64) (AdminView, error) {
 	}
 	view.Events, err = readEvents(ctx, tx, id)
 	if err == nil {
+		view.Board, err = publicBoard(ctx, tx, id)
+	}
+	if err == nil {
 		view.Result, err = latestResult(ctx, tx, id)
 	}
 	return view, err
@@ -231,6 +236,10 @@ func (s *Store) ForSeat(ctx context.Context, gameID int64, token string) (SeatVi
 		return view, err
 	}
 	view.Locations = s.locations
+	view.Board, err = publicBoard(ctx, tx, gameID)
+	if err != nil {
+		return view, err
+	}
 	if view.Game.Stage == openForInput && strings.HasSuffix(view.Game.Kind, "_movement") {
 		view.MoveChoices, err = s.moveChoices(ctx, tx, gameID, view.Game.Kind, view.Game.Year, seat.Power)
 		if err != nil {

@@ -13,6 +13,7 @@ type Resolution struct {
 	Submissions map[string][]judge.Order `json:"submissions"`
 	Orders      []judge.Outcome          `json:"orders"`
 	Adjustments map[string]int           `json:"adjustments,omitempty"`
+	Winner      string                   `json:"winner,omitempty"`
 }
 
 func readUnits(ctx context.Context, tx pgx.Tx, id int64) ([]judge.Unit, error) {
@@ -84,7 +85,20 @@ func (s *Store) adjudicate(ctx context.Context, tx pgx.Tx, id int64, number, yea
 		}
 	}
 	batch.Queue("UPDATE phases SET retreats_required=$3 WHERE game_id=$1 AND number=$2", id, number, retreatsRequired)
-	batch.Queue("INSERT INTO phase_results VALUES ($1,$2,$3)", id, number, Resolution{number, submissions, result.Orders, result.Adjustments})
+	report := Resolution{PhaseNumber: number, Submissions: submissions, Orders: result.Orders, Adjustments: result.Adjustments}
+	// Autumn ownership is final only after any required retreats.
+	if kind == "fall_retreats" || (kind == "fall_movement" && !retreatsRequired) {
+		counts := map[string]int{}
+		for _, owner := range result.Centers {
+			if owner != "" {
+				counts[owner]++
+				if counts[owner] >= s.board.VictoryThreshold {
+					report.Winner = owner
+				}
+			}
+		}
+	}
+	batch.Queue("INSERT INTO phase_results VALUES ($1,$2,$3)", id, number, report)
 	return tx.SendBatch(ctx, batch).Close()
 }
 

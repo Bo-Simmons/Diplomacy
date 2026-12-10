@@ -57,6 +57,12 @@ The [ruleset](apps/backend/internal/variant/data/standard/ruleset.json) lists it
 
 The opening position and movement facts were checked against [the Diplomacy standard map](https://github.com/diplomacy/diplomacy/blob/master/diplomacy/maps/standard.map), and the two movement graphs against [the godip classical board](https://github.com/zond/godip/blob/master/variants/classical/start/map.go). The data ships in the backend binary. After editing it, rebuild the backend with `docker compose up -d --build backend`, then rerun the inspector. With Go installed, run `go test ./...` from `apps/backend` for loader, topology, and setup checks.
 
+### Inspect the board
+
+Open a game to see its live board, or choose **Inspect snapshot** in phase history to see a frozen position. Select a province to compare its land affiliation, occupying unit, and supply-center controller. Only the last two affect the rules. A vacated land province keeps its tint; sea zones never take a power's color.
+
+In an open movement phase, click a seat's unit, then a highlighted destination to add the move to its working draft. On a split coast, click the highlighted coast badge (or choose the coast in the province register). The form remains available for other actions. **Submit orders** is still explicit. See the [map artwork attribution](apps/frontend/src/atlas/NOTICE.md).
+
 ### Stop Or Reset
 
 Stop the stack:

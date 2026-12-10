@@ -1,0 +1,55 @@
+.atlas { color:#31392e; margin: 12px 0 22px; border-top:3px double #898873; border-bottom:1px solid #b5b3a0; padding-bottom:10px; }
+.atlas-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0; }
+.atlas-heading span, .atlas-margin h3 { font-size:.75rem; font-weight:650; color:#48605c; }
+.workspace .atlas-heading h2 { font: 1.65rem Georgia,serif; margin:0; color:#2b3831; }
+.atlas-tools { display:flex; align-items:center; gap:6px; }
+.atlas-tools span { margin-right:8px; }
+.workspace .atlas-tools button { font:1.2rem Georgia,serif; background:#fff; color:#31483e; border:1px solid #8b9b91; height:32px; width:32px; padding:0; }
+.atlas-layout { display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:16px; }
+.workspace:has(.atlas) { max-width:1320px; }
+.atlas-scroll { overflow:auto; max-height:88vh; min-height:180px; background:#f7f1e3; border:1px solid #b6ac91; }
+.atlas-scroll svg { display:block; height:auto; }
+.atlas-scroll[data-zoom="1"] { max-height:none; }
+.atlas-region { stroke:#706952; stroke-width:1.7; stroke-linejoin:round; cursor:pointer; }
+.atlas-region.sea-zone { stroke:#7d8a7c; stroke-width:1.3; }
+.atlas-region:hover { filter:brightness(1.07); }
+.available-border { stroke:#186653; stroke-width:3; stroke-dasharray:7 3; }
+.coast-slot rect { fill:#f4efdf; stroke:#736f60; }
+.coast-slot text { fill:#534e42; font: bold 13px Georgia,serif; }
+.coast-slot.legal { cursor:pointer; }
+.coast-slot.legal rect { fill:#185940; stroke:#fff8dc; stroke-width:2; }
+.coast-slot.legal text { fill:white; }
+.shore-choice path { fill:none; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.shore-ink { stroke:#167450; stroke-width:5px; pointer-events:none; }
+.shore-hit { stroke:transparent; stroke-width:24px; pointer-events:stroke; cursor:pointer; }
+.shore-choice:hover .shore-ink { stroke:#093e30; stroke-width:7px; }
+.selected-border { stroke:#293f39; stroke-width:4; }
+.plate-frame { font:12px Georgia,serif; fill:#544c3d; text-anchor:middle; }
+.plate-title { font-family:Georgia,serif; }
+.atlas-place-name,.atlas-sea-name { font: 21.6px Georgia,serif; fill:#49483d; opacity:.86; }
+.atlas-sea-name { font-style:italic; fill:#486366; }
+.atlas-margin { padding:12px; background:#f3eedf; border:3px double #908971; font: .88rem/1.35 Georgia,serif; }
+.atlas .atlas-layout { gap:3px; }
+.workspace .atlas-margin h3 { font:small-caps bold .96rem Georgia,serif; color:#4d493b; }
+.notation-row,.atlas-unit-key { display:grid; grid-template-columns:38px 1fr; gap:8px; align-items:center; min-height:26px; }
+.notation-row svg { width:38px; }
+.workspace .atlas-margin h3 { text-transform:uppercase; margin:0 0 8px; border-bottom:1px solid #c3c5b4; padding-bottom:4px; }
+.workspace .atlas-margin > h3 ~ h3,.workspace .atlas-notation h3 { margin-top:20px; }
+.atlas-margin select { width:100%; }
+.atlas-record { padding:0 0 14px; }
+.workspace .atlas-record h4 { font:1.35rem Georgia,serif; margin:0 0 8px; }
+.atlas-record dl { display:block; }
+.atlas-record dd { margin:0 0 5px; font-size:.9rem; }
+.atlas-record button { margin:3px 0; }
+.atlas-key { list-style:none; padding:0; margin:0; }
+.atlas-key li { display:flex; align-items:center; gap:8px; font:.95rem/1.6 Georgia,serif; }
+.atlas-key i { width:17px; height:10px; border:1px solid #7b7b6c; }
+.atlas-symbols { font-size:.78rem; color:#47544a; }
+.adjustment-mark { cursor:pointer; }
+.unit-menu { pointer-events:auto; display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:5px; background:#fcf6e6; border:2px solid #4c5143; }
+.unit-menu strong { grid-column:1/-1; font: bold 21px Georgia,serif; color:#322e26; }
+.workspace .unit-menu button { min-height:36px; padding:2px; font:17px Georgia,serif; color:#27392d; background:#efe8d3; border:1px solid #847f6b; }
+.workspace .unit-menu button:hover,.workspace .unit-menu button:focus-visible { background:#d1dfcb; }
+.atlas section[aria-label="Map adjustments"] { display:flex; align-items:center; gap:4px; }
+.atlas section[aria-label="Map adjustments"] { margin-bottom:8px; flex-wrap:wrap; gap:8px; }
+@media(max-width:700px){.atlas-layout{grid-template-columns:minmax(0,1fr)} .atlas-key{display:flex;flex-wrap:wrap;gap:3px 12px}.atlas-margin{padding:0}.atlas-scroll{max-height:68vh}}

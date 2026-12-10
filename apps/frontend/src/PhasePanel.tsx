@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { adminHeaders, postAdmin, read } from "./localApi";
+import { Atlas } from "./atlas/Atlas";
 
 export type PhaseEvent = { id: number; phaseNumber: number; phaseKind: string; year: number; kind: string; recordedAt: string };
 type Position = {
+  territory:Record<string,string>;
   units: { id: number; type: string; location: string; seatId: number; retreats?:string[] }[];
   centers: { province: string; seatId: number | null }[];
 };
@@ -14,18 +16,21 @@ const controls: Record<string, [string, string]> = {
   resolved_revealed: ["open-next", "Open next phase"],
 };
 
-export function PhasePanel({ game, events, seats, refresh }: {
+export function PhasePanel({ game, events, seats, refresh, finished }: {
+  finished:boolean;
   game: { id: number; phaseNumber: number; stage: string };
   events: PhaseEvent[];
-  seats: { id: number; name: string }[];
+  seats: { id: number; name: string; power:string }[];
   refresh: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [snapshot, setSnapshot] = useState<{ number: number; position: Position }>();
   const path = "/admin/games/" + game.id + "/phases/";
+  const snapshotPhase=events.find(event=>event.phaseNumber===snapshot?.number);
   const control = controls[game.stage];
   const names = new Map(seats.map(seat => [seat.id, seat.name]));
+  const powers = new Map(seats.map(seat => [seat.id, seat.power]));
 
   async function advance(action: string) {
     setBusy(true);
@@ -56,7 +61,7 @@ export function PhasePanel({ game, events, seats, refresh }: {
   }
 
   return <section aria-label="Phase controls and history">
-    {control && <button disabled={busy} onClick={() => advance(control[0])}>{control[1]}</button>}
+    {control && !finished && <button disabled={busy} onClick={() => advance(control[0])}>{control[1]}</button>}
     {error && <p role="alert">{error}</p>}
     <h2>Phase history</h2>
     <ol className="phase-events">{events.map(event => <li key={event.id}>
@@ -67,6 +72,11 @@ export function PhasePanel({ game, events, seats, refresh }: {
     </li>)}</ol>
     {snapshot && <section aria-label="Board snapshot">
       <h3>Board snapshot: phase {snapshot.number}</h3>
+      <Atlas phase={snapshotPhase && {kind:snapshotPhase.phaseKind,year:snapshotPhase.year}} caption={"Frozen position · Phase "+snapshot.number} board={{
+        territory:snapshot.position.territory,
+        centers:Object.fromEntries(snapshot.position.centers.map(c=>[c.province,powers.get(c.seatId??0)??""])),
+        units:snapshot.position.units.map(u=>({...u,power:powers.get(u.seatId)!,dislodged:!!u.retreats}))
+      }} />
       <div className="holdings"><div><h4>Units</h4><ul>{snapshot.position.units.map(unit =>
         <li key={unit.id}>{names.get(unit.seatId)} {unit.type} <code>{unit.location}</code>{unit.retreats && " (dislodged)"}</li>)}</ul></div>
         <div><h4>Supply centers</h4><ul>{snapshot.position.centers.map(center =>

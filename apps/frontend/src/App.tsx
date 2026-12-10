@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { Health } from "./Health";
+import { Atlas, type PublicBoard } from "./atlas/Atlas";
 import { OrderEditor, RevealedOrders, type OrdersView, type Report } from "./Orders";
 import { PhasePanel, type PhaseEvent } from "./PhasePanel";
 import { adminHeaders, postAdmin, read } from "./localApi";
 
 type Game = { id: number; createdAt: string; phaseNumber: number; year: number; kind: string; stage: string };
 type Seat = {
-  id: number; name: string;
+  id: number; name: string; power:string;
   units: { id: number; type: string; location: string; retreats?: string[] }[];
   centers: string[];
 };
-type AdminView = { game: Game; seats: (Seat & { token: string; submitted: boolean })[]; neutralCenters: string[]; events: PhaseEvent[]; result?:Report };
+type AdminView = { board:PublicBoard; game: Game; seats: (Seat & { token: string; submitted: boolean })[]; neutralCenters: string[]; events: PhaseEvent[]; result?:Report };
 type ParticipantView = OrdersView & { game: Game; seat: Seat; result?:Report };
 type Page =
   | { kind: "list"; games: Game[] }
@@ -21,7 +22,12 @@ function label(id: string) {
   return id.replaceAll("_", " ").replace(/^./, first => first.toUpperCase());
 }
 
+import { SlotProof } from "./atlas/Atlas";
+import { MapEditor } from "./atlas/MapEditor";
+
 export function App() {
+  if (new URLSearchParams(location.search).has("map-editor")) return <MapEditor/>;
+  if (new URLSearchParams(location.search).has("slot-proof")) return <SlotProof/>;
   const query = new URLSearchParams(window.location.search);
   if (query.has("status")) return <Health />;
   return <Workspace gameID={query.get("game")} participant={query.has("seat")} />;
@@ -68,6 +74,7 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
 
   return <main className="workspace">
     <header><strong>Diplomacy</strong><span>{participant ? "Seat view" : "Local operator"}</span>
+      {participant && gameID && <nav><a href={"?game=" + encodeURIComponent(gameID)} target="_blank" rel="noreferrer">Open operator view</a></nav>}
       {!participant && <nav><a href="/">Games</a><a href="?status">System status</a></nav>}
     </header>
     {error && <p role="alert">{error}</p>}
@@ -85,9 +92,11 @@ function Workspace({ gameID, participant }: { gameID: string | null; participant
     </>}
     {page && page.kind !== "list" && <>
       <h1>Game {page.view.game.id}</h1>
+      {page.view.result?.winner && <h2>{label(page.view.result.winner)} wins a solo victory</h2>}
       <p className="phase">{label(page.view.game.kind)} {page.view.game.year} · {label(page.view.game.stage)}</p>
       {page.kind === "admin" ? <>
-        <PhasePanel game={page.view.game} events={page.view.events} seats={page.view.seats}
+        <Atlas phase={page.view.game} board={page.view.board} caption={"Phase "+page.view.game.phaseNumber+" · Live position"} orders={page.view.result?.phaseNumber===page.view.game.phaseNumber?page.view.result.orders:[]} />
+        <PhasePanel finished={!!page.view.result?.winner} game={page.view.game} events={page.view.events} seats={page.view.seats}
           refresh={async () => setPage({ kind: "admin", view: await read<AdminView>("/admin/games/" + page.view.game.id, adminHeaders) })} />
         <h2>Seats</h2>
         <div className="seat-list">{page.view.seats.map(seat => <section key={seat.id}>

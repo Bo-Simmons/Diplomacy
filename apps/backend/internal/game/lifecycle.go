@@ -74,6 +74,13 @@ func (s *Store) Advance(ctx context.Context, gameID int64, number int, action st
 			}
 			return freezePosition(ctx, tx, gameID, number)
 		case closed:
+			var won bool
+			if err := tx.QueryRow(ctx, "SELECT report ? 'winner' FROM phase_results WHERE game_id=$1 AND phase_number=$2", gameID, number).Scan(&won); err != nil {
+				return err
+			}
+			if won {
+				return ErrPhaseConflict
+			}
 			nextKind, nextYear, err := s.ruleset.NextPhase(kind, year, retreatsRequired)
 			if err != nil {
 				return err

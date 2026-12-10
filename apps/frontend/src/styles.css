@@ -30,6 +30,13 @@ body {
 .section-title { justify-content: space-between; margin-bottom: 24px; }
 .workspace button { background: #215b48; color: white; padding: 8px 14px; border: 0; border-radius: 4px; cursor: pointer; }
 .workspace button:disabled { opacity: .65; }
+.order-table-scroll { max-width:100%; overflow-x:auto; }
+.order-table { border-collapse:collapse; table-layout:fixed; width:100%; min-width:34rem; font-size:.94rem; }
+.order-table th,.order-table td { text-align:left; padding:5px 8px; border-bottom:1px solid #cbd3d2; overflow-wrap:anywhere; }
+.order-table th { background:#e8edeb; color:#394c46; font-size:.85rem; }
+.order-table .order-remove-cell { width:38px; padding:3px 5px; text-align:center; }
+.workspace button.order-remove { width:26px; height:26px; padding:0; background:transparent; color:#59635e; font-size:18px; line-height:1; }
+.workspace button.order-remove:hover,.workspace button.order-remove:focus-visible { background:#f1dedb; color:#862e22; }
 .games { padding: 0; }
 .games li, .seat-list section { padding: 16px 0; border-top: 1px solid #cad3da; }
 .games time { margin-left: auto; }
